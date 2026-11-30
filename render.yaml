@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: alpenglow
+    runtime: docker
+    plan: starter
+    region: frankfurt
+    autoDeploy: true
+    healthCheckPath: /health
+    envVars:
+      - key: BIND
+        value: 0.0.0.0
+      - key: ALPENGLOW_DATA_DIR
+        value: /var/data
+      - key: ALPENGLOW_UPLOADS_DIR
+        value: /var/data/uploads
+    disk:
+      name: alpenglow-data
+      mountPath: /var/data
+      sizeGB: 1

@@ -1,1 +1,12 @@
-node_modules
+.DS_Store
+node_modules/
+
+# Private runtime data — never commit
+data/users.json
+data/.session-secret
+data/backups/
+data/revisions/
+assets/uploads/
+
+# Logs
+*.log

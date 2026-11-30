@@ -22,9 +22,9 @@ require "uri"
 require "webrick"
 
 ROOT = File.expand_path(__dir__)
-DATA_DIR = File.join(ROOT, "data")
 ASSETS_DIR = File.join(ROOT, "assets")
-UPLOADS_DIR = File.join(ASSETS_DIR, "uploads")
+DATA_DIR = File.expand_path(ENV["ALPENGLOW_DATA_DIR"] || File.join(ROOT, "data"))
+UPLOADS_DIR = File.expand_path(ENV["ALPENGLOW_UPLOADS_DIR"] || File.join(ASSETS_DIR, "uploads"))
 REVISIONS_DIR = File.join(DATA_DIR, "revisions")
 BACKUPS_DIR = File.join(DATA_DIR, "backups")
 CONTENT_FILE = File.join(DATA_DIR, "content.json")
@@ -623,7 +623,12 @@ def list_images
   files
     .select { |file| File.file?(file) && IMAGE_EXTENSIONS.include?(File.extname(file).downcase) }
     .map do |file|
-      relative = file.sub("#{ROOT}/", "")
+      relative =
+        if file.start_with?(File.join(ASSETS_DIR, "img") + File::SEPARATOR)
+          "assets/img/#{File.basename(file)}"
+        else
+          "assets/uploads/#{File.basename(file)}"
+        end
       {
         "path" => relative,
         "url" => "/#{relative}",
@@ -664,6 +669,19 @@ def serve_static(req, res)
     return plain_response(res, 404, "Not found")
   when "/robots.txt"
     return serve_file(res, File.join(ROOT, "robots.txt"))
+  end
+
+  # Uploads can live outside the application folder on hosts with a
+  # persistent disk, so serve them explicitly before the generic assets path.
+  if path.start_with?("/assets/uploads/")
+    decoded = WEBrick::HTTPUtils.unescape(path)
+    unless decoded.match?(%r{\A/assets/uploads/[a-zA-Z0-9][a-zA-Z0-9._-]*\z})
+      return plain_response(res, 404, "Not found")
+    end
+    full = File.join(UPLOADS_DIR, File.basename(decoded))
+    return plain_response(res, 404, "Not found") unless File.file?(full)
+    return plain_response(res, 404, "Not found") unless IMAGE_EXTENSIONS.include?(File.extname(full).downcase)
+    return serve_file(res, full, cache: true)
   end
 
   unless path.start_with?("/assets/")

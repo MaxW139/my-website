@@ -1,14 +1,14 @@
 /* Generated from data/content.json by Alpenglow Studio. */
 window.ALPENGLOW_CONTENT = {
-  "version": 4,
-  "updatedAt": "2026-11-29T09:44:09Z",
-  "updatedBy": "Studio",
+  "version": 8,
+  "updatedAt": "2026-11-30T09:10:42Z",
+  "updatedBy": "Max Woodworth",
   "site": {
-    "title": "Tourism Basel — A traveller’s guide to Basel",
+    "title": "Tourism in Basel — A traveller’s guide to Basel",
     "description": "A traveller’s edit of Switzerland: restaurant tables with a view, castles and old towns, alpine lakes, scenic rail routes, parks and museums — plus the quiet corners most visitors miss.",
     "brand": {
-      "name": "Alpenglow",
-      "tagline": "A traveller’s guide to Switzerland"
+      "name": "Tourism Basel",
+      "tagline": "A traveller’s guide to Basel"
     },
     "nav": {
       "links": [
@@ -86,7 +86,7 @@ window.ALPENGLOW_CONTENT = {
           "label": "ways in"
         },
         {
-          "value": "16",
+          "value": "19",
           "label": "places to start"
         },
         {
@@ -116,7 +116,7 @@ window.ALPENGLOW_CONTENT = {
       {
         "name": "Restaurants",
         "description": "Tables with a view, honest rösti, three-hour lunches.",
-        "meta": "Reviews coming soon",
+        "meta": "3 honest reviews",
         "image": "assets/img/terrace.jpg",
         "alt": "Tables on a sunlit restaurant terrace facing the snow-covered north face of the Eiger.",
         "filter": "restaurants",
@@ -242,6 +242,34 @@ window.ALPENGLOW_CONTENT = {
         ],
         "badge": "Editor’s pick",
         "hidden": false
+      },
+      {
+        "id": "eigernordwand",
+        "name": "Bergrestaurant Eigernordwand",
+        "category": "restaurants",
+        "location": "Grindelwald",
+        "rating": 4.8,
+        "reviews": 642,
+        "price": "CHF 40–70",
+        "image": "assets/img/terrace.jpg",
+        "alt": "Lunch tables on a mountain restaurant terrace facing the snow-covered north face of the Eiger.",
+        "blurb": "Rösti and a glass of white, with the north face of the Eiger filling the window.",
+        "desc": "A mountain restaurant at 2,320 metres with the north face of the Eiger filling the window. The menu is short, alpine and better than it needs to be: rösti, barley soup, apple strudel. Book the 2pm sitting and walk down.",
+        "best": "Lunch on clear days",
+        "getting": "Eiger Express, then gondola",
+        "budget": "CHF 40–70",
+        "tags": [
+          "Mountain lunch",
+          "View",
+          "Book ahead"
+        ],
+        "badge": "",
+        "hidden": false,
+        "review": {
+          "score": "9.1",
+          "quote": "The view is the main course. Fortunately, the rösti holds its own.",
+          "text": "We took the first cable car up and the last one down. In between: a bowl of barley soup, a plate of rösti with a fried egg, and a bottle of Chasselas that lasted exactly as long as the cloud took to lift off the Eiger. Service is friendly and unhurried; the room is pine and glass. Book the 2pm sitting if you want a window seat, and save room for the strudel."
+        }
       },
       {
         "id": "glacier-express",
@@ -497,6 +525,34 @@ window.ALPENGLOW_CONTENT = {
         "hidden": false
       },
       {
+        "id": "chesa",
+        "name": "Chesa",
+        "category": "restaurants",
+        "location": "St. Moritz",
+        "rating": 4.6,
+        "reviews": 510,
+        "price": "CHF 50–80",
+        "image": "assets/img/fondue.jpg",
+        "alt": "A traditional cheese fondue with bread and pickles on a restaurant table.",
+        "blurb": "A wood-panelled room, a copper pot, and a fondue ritual worth the calories.",
+        "desc": "A wood-panelled room, a copper pot and a fondue ritual worth the calories. The menu is Engadine classics done properly; the waiters are theatrical in the best way. Book ahead in ski season, and don’t share your bread.",
+        "best": "Winter",
+        "getting": "Central St. Moritz",
+        "budget": "CHF 50–80",
+        "tags": [
+          "Fondue",
+          "Classic",
+          "Book ahead"
+        ],
+        "badge": "",
+        "hidden": false,
+        "review": {
+          "score": "8.7",
+          "quote": "Fondue as theatre, in a wood-panelled room that feels like a hug.",
+          "text": "Chesa makes a performance of dinner: a copper cauldron, a stern instruction not to lose your bread, and a waiter who takes genuine offence if you stop eating. The classic moitié-moitié is the one to order. It is not cheap and it is not trying to be modern. Go hungry, go early, and book ahead in winter."
+        }
+      },
+      {
         "id": "lion-monument",
         "name": "Lion Monument",
         "category": "attractions",
@@ -563,6 +619,34 @@ window.ALPENGLOW_CONTENT = {
         ],
         "badge": "",
         "hidden": false
+      },
+      {
+        "id": "kronenhalle",
+        "name": "Kronenhalle",
+        "category": "restaurants",
+        "location": "Zürich",
+        "rating": 4.8,
+        "reviews": 960,
+        "price": "CHF 60–120",
+        "image": "assets/img/zurich.jpg",
+        "alt": "Zürich’s waterfront near the Kronenhalle restaurant.",
+        "blurb": "Picasso on the walls, schnitzel on the plate, waiters who remember your name.",
+        "desc": "The Kronenhalle has been feeding Zürich’s artists and bankers since 1924, and the walls are hung with Picasso, Matisse and Chagall. Order the schnitzel, accept the ceremony, and don’t rush.",
+        "best": "Lunch or late dinner",
+        "getting": "Tram to Bellevue",
+        "budget": "CHF 60–120",
+        "tags": [
+          "Classic",
+          "Art",
+          "Zürich"
+        ],
+        "badge": "",
+        "hidden": false,
+        "review": {
+          "score": "8.9",
+          "quote": "Picasso on the walls, schnitzel on the plate, waiters who remember your name.",
+          "text": "The Kronenhalle is expensive, unapologetically old-fashioned, and one of the last rooms of its kind. The art is museum-grade; the schnitzel is the real draw. Service is formal without being chilly. Book a corner table, order a glass of something white, and let the afternoon go."
+        }
       }
     ]
   },
@@ -570,22 +654,41 @@ window.ALPENGLOW_CONTENT = {
     "eyebrow": "At the table",
     "num": "03",
     "titleHtml": "The best tables\u003cbr>come with \u003cem>a view.\u003c/em>",
-    "lede": "We’re still eating our way across Switzerland. This is where our restaurant reviews will live — honest notes, fair scores, and the tables we’d book again.",
+    "lede": "We eat our way around the country so you don’t have to guess. Three places we’d book again tomorrow — plus the honest notes you won’t find on a menu.",
     "feature": {
-      "placeId": "",
-      "score": "",
-      "tag": "",
-      "titleHtml": "",
-      "meta": "",
-      "quote": "",
-      "image": "",
-      "imageAlt": "",
+      "placeId": "eigernordwand",
+      "score": "9.1",
+      "tag": "Editor’s review",
+      "titleHtml": "Bergrestaurant\u003cbr>Eigernordwand",
+      "meta": "Grindelwald · Modern alpine · CHF 40–70",
+      "quote": "The view is the main course. Fortunately, the rösti holds its own.",
+      "image": "assets/img/terrace.jpg",
+      "imageAlt": "Lunch tables on the Eigernordwand restaurant terrace with the Eiger north face behind.",
       "ctaLabel": "Read the review"
     },
     "reviews": [
-
+      {
+        "placeId": "kronenhalle",
+        "score": "8.9",
+        "location": "Zürich",
+        "meta": "Grand old Zürich · CHF 60–120",
+        "quote": "Picasso on the walls, schnitzel on the plate, waiters who remember your name.",
+        "stars": 5,
+        "ctaLabel": "Read the review",
+        "name": "Kronenhalle"
+      },
+      {
+        "placeId": "chesa",
+        "score": "8.7",
+        "location": "St. Moritz",
+        "meta": "Engadine classics · CHF 50–80",
+        "quote": "Fondue as theatre, in a wood-panelled room that feels like a hug.",
+        "stars": 4.5,
+        "ctaLabel": "Read the review",
+        "name": "Chesa"
+      }
     ],
-    "noteHtml": "",
+    "noteHtml": "\u003cstrong>How we review.\u003c/strong> Every table is visited anonymously and paid for by us. Scores weigh food, service, setting and value — with a little extra for a view worth the climb.",
     "emptyTitle": "Restaurant reviews are coming soon.",
     "emptyCopy": "We’re building this section table by table. In the meantime, browse the places we already recommend.",
     "emptyCtaLabel": "Browse all places",

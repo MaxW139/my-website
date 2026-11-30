@@ -42,7 +42,7 @@
       label: "Eat & drink",
       eyebrow: "The guide",
       title: "Eat & drink",
-      description: "The review feature, the short review list, the empty-state copy and the note about how you review."
+      description: "Three ready-to-edit tables, their scores, the how-we-review note and a reset to the example template."
     },
     {
       id: "transport",
@@ -534,6 +534,126 @@
     };
   }
 
+  /* The three example tables are intentionally ordinary content: every name,
+     score and line can be rewritten in the editor, and the reset action can
+     bring this version back at any time. */
+  const RESTAURANT_TEMPLATE = {
+    feature: {
+      placeId: "eigernordwand",
+      score: "9.1",
+      tag: "Editor’s review",
+      titleHtml: "Bergrestaurant<br>Eigernordwand",
+      meta: "Grindelwald · Modern alpine · CHF 40–70",
+      quote: "The view is the main course. Fortunately, the rösti holds its own.",
+      image: "assets/img/terrace.jpg",
+      imageAlt: "Lunch tables on the Eigernordwand restaurant terrace with the Eiger north face behind.",
+      ctaLabel: "Read the review"
+    },
+    reviews: [
+      {
+        placeId: "kronenhalle",
+        name: "Kronenhalle",
+        score: "8.9",
+        location: "Zürich",
+        meta: "Grand old Zürich · CHF 60–120",
+        quote: "Picasso on the walls, schnitzel on the plate, waiters who remember your name.",
+        stars: 5,
+        ctaLabel: "Read the review"
+      },
+      {
+        placeId: "chesa",
+        name: "Chesa",
+        score: "8.7",
+        location: "St. Moritz",
+        meta: "Engadine classics · CHF 50–80",
+        quote: "Fondue as theatre, in a wood-panelled room that feels like a hug.",
+        stars: 4.5,
+        ctaLabel: "Read the review"
+      }
+    ],
+    noteHtml:
+      "<strong>How we review.</strong> Every table is visited anonymously and paid for by us. Scores weigh food, service, setting and value — with a little extra for a view worth the climb.",
+    emptyTitle: "Restaurant reviews are coming soon.",
+    emptyCopy:
+      "We’re building this section table by table. In the meantime, browse the places we already recommend.",
+    emptyCtaLabel: "Browse all places",
+    emptyCtaHref: "#explore",
+    places: [
+      {
+        id: "eigernordwand",
+        name: "Bergrestaurant Eigernordwand",
+        category: "restaurants",
+        location: "Grindelwald",
+        rating: 4.8,
+        reviews: 642,
+        price: "CHF 40–70",
+        image: "assets/img/terrace.jpg",
+        alt: "Lunch tables on a mountain restaurant terrace facing the snow-covered north face of the Eiger.",
+        blurb: "Rösti and a glass of white, with the north face of the Eiger filling the window.",
+        desc: "A mountain restaurant at 2,320 metres with the north face of the Eiger filling the window. The menu is short, alpine and better than it needs to be: rösti, barley soup, apple strudel. Book the 2pm sitting and walk down.",
+        best: "Lunch on clear days",
+        getting: "Eiger Express, then gondola",
+        budget: "CHF 40–70",
+        tags: ["Mountain lunch", "View", "Book ahead"],
+        badge: "",
+        hidden: false,
+        review: {
+          score: "9.1",
+          quote: "The view is the main course. Fortunately, the rösti holds its own.",
+          text: "We took the first cable car up and the last one down. In between: a bowl of barley soup, a plate of rösti with a fried egg, and a bottle of Chasselas that lasted exactly as long as the cloud took to lift off the Eiger. Service is friendly and unhurried; the room is pine and glass. Book the 2pm sitting if you want a window seat, and save room for the strudel."
+        }
+      },
+      {
+        id: "chesa",
+        name: "Chesa",
+        category: "restaurants",
+        location: "St. Moritz",
+        rating: 4.6,
+        reviews: 510,
+        price: "CHF 50–80",
+        image: "assets/img/fondue.jpg",
+        alt: "A traditional cheese fondue with bread and pickles on a restaurant table.",
+        blurb: "A wood-panelled room, a copper pot, and a fondue ritual worth the calories.",
+        desc: "A wood-panelled room, a copper pot and a fondue ritual worth the calories. The menu is Engadine classics done properly; the waiters are theatrical in the best way. Book ahead in ski season, and don’t share your bread.",
+        best: "Winter",
+        getting: "Central St. Moritz",
+        budget: "CHF 50–80",
+        tags: ["Fondue", "Classic", "Book ahead"],
+        badge: "",
+        hidden: false,
+        review: {
+          score: "8.7",
+          quote: "Fondue as theatre, in a wood-panelled room that feels like a hug.",
+          text: "Chesa makes a performance of dinner: a copper cauldron, a stern instruction not to lose your bread, and a waiter who takes genuine offence if you stop eating. The classic moitié-moitié is the one to order. It is not cheap and it is not trying to be modern. Go hungry, go early, and book ahead in winter."
+        }
+      },
+      {
+        id: "kronenhalle",
+        name: "Kronenhalle",
+        category: "restaurants",
+        location: "Zürich",
+        rating: 4.8,
+        reviews: 960,
+        price: "CHF 60–120",
+        image: "assets/img/zurich.jpg",
+        alt: "Zürich’s waterfront near the Kronenhalle restaurant.",
+        blurb: "Picasso on the walls, schnitzel on the plate, waiters who remember your name.",
+        desc: "The Kronenhalle has been feeding Zürich’s artists and bankers since 1924, and the walls are hung with Picasso, Matisse and Chagall. Order the schnitzel, accept the ceremony, and don’t rush.",
+        best: "Lunch or late dinner",
+        getting: "Tram to Bellevue",
+        budget: "CHF 60–120",
+        tags: ["Classic", "Art", "Zürich"],
+        badge: "",
+        hidden: false,
+        review: {
+          score: "8.9",
+          quote: "Picasso on the walls, schnitzel on the plate, waiters who remember your name.",
+          text: "The Kronenhalle is expensive, unapologetically old-fashioned, and one of the last rooms of its kind. The art is museum-grade; the schnitzel is the real draw. Service is formal without being chilly. Book a corner table, order a glass of something white, and let the afternoon go."
+        }
+      }
+    ]
+  };
+
   function renderRestaurants(root) {
     const restaurants = E.state.content.restaurants;
     if (!restaurants.feature || typeof restaurants.feature !== "object") {
@@ -545,13 +665,13 @@
       headingPanel("restaurants", "Section heading", restaurants) +
       fieldsPanel(
         "The big review",
-        "The lead restaurant card. It links to the place window using the place ID. Leave it blank while the section is a template.",
+        "The lead restaurant card. Every word and photograph can be edited here. Pick a linked place only if you want its review button to open the full place window.",
         restaurants.feature,
         [
-          { key: "placeId", label: "Place", type: "select", options: placeOptions, allowBlank: true, blankLabel: "No restaurant selected" },
+          { key: "placeId", label: "Linked place", type: "select", options: placeOptions, allowBlank: true, blankLabel: "No place selected" },
           { key: "score", label: "Score", type: "text", hint: "Out of 10, e.g. 9.1" },
           { key: "tag", label: "Tag", type: "text" },
-          { key: "titleHtml", label: "Headline", type: "html", full: true },
+          { key: "titleHtml", label: "Restaurant name", type: "html", full: true, hint: "The card headline. Use <br> for a line break and <em> for italics." },
           { key: "meta", label: "Details line", type: "text", full: true, placeholder: "Grindelwald · Modern alpine · CHF 40–70" },
           { key: "quote", label: "Pull quote", type: "textarea", full: true },
           { key: "image", label: "Photo", type: "image" },
@@ -562,7 +682,7 @@
       ) +
       panel(
         "The short list",
-        "Two or three more tables. The place ID controls which window opens when a reader taps the review button.",
+        "Two or three more tables. The name field changes the card; the linked place controls which window opens when a reader taps the review button.",
         E.renderFields(
           restaurants,
           [
@@ -573,10 +693,11 @@
               singular: "review",
               itemTitle: (item) => {
                 const place = E.state.content.explore.places.find((entry) => entry.id === item.placeId);
-                return (place ? place.name : item.placeId || "New review") + (item.score ? " · " + item.score : "");
+                return (item.name || (place ? place.name : item.placeId) || "New review") + (item.score ? " · " + item.score : "");
               },
               fields: [
-                { key: "placeId", label: "Place", type: "select", options: placeOptions, allowBlank: true, blankLabel: "No restaurant selected" },
+                { key: "name", label: "Restaurant name", type: "text", full: true, hint: "Shown on the review card. Leave blank to use the linked place’s name." },
+                { key: "placeId", label: "Linked place", type: "select", options: placeOptions, allowBlank: true, blankLabel: "No place selected" },
                 { key: "score", label: "Score", type: "text" },
                 { key: "location", label: "Location", type: "text" },
                 { key: "meta", label: "Details line", type: "text" },
@@ -587,7 +708,8 @@
             }
           ],
           ["restaurants"]
-        )
+        ),
+        '<button class="btn btn--primary btn--small" type="button" data-action="restaurants-add">Add a restaurant</button>'
       ) +
       fieldsPanel(
         "How you review",
@@ -598,7 +720,7 @@
       ) +
       fieldsPanel(
         "Empty state",
-        "What readers see while there are no restaurant reviews. The section fills in automatically when you add a place and a review.",
+        "What readers see only if you remove every review. The template starts with three tables, so this normally stays hidden.",
         restaurants,
         [
           { key: "emptyTitle", label: "Headline", type: "text", full: true },
@@ -609,10 +731,10 @@
         ["restaurants"]
       ) +
       panel(
-        "Clear restaurant content",
-        "Return the section to its empty template. This removes the big review, the short reviews and every place in the Restaurants category. The previous version stays in History after you save.",
-        '<p class="modal-copy">Use this when you want a clean restaurant section. It does not delete photos from the library.</p>' +
-          '<button class="btn btn--danger btn--small" type="button" data-action="restaurants-clear">Clear restaurant content</button>'
+        "Restaurant template",
+        "Bring back the three editable example tables. This replaces every place in the Restaurants category, plus the big review and short list above. The previous version stays in History after you save.",
+        '<p class="modal-copy">Use this when the section has drifted too far, or when you want a fresh set of tables to rewrite.</p>' +
+          '<button class="btn btn--danger btn--small" type="button" data-action="restaurants-reset">Reset to restaurant template</button>'
       );
   }
 
@@ -1445,51 +1567,95 @@
 
   /* ---------------------------------------------------------- restaurant reset */
 
-  async function clearRestaurants() {
+  async function resetRestaurants() {
     const content = E.state.content;
     const places = content.explore.places;
     const count = places.filter((place) => place.category === "restaurants").length;
     const ok = await A.confirmDialog({
-      title: "Clear the restaurant section?",
+      title: "Reset the restaurant section?",
       message:
-        "This removes the big review, the short reviews and " +
+        "This replaces the big review, the short reviews and " +
         count +
         " restaurant place" +
         (count === 1 ? "" : "s") +
-        ". You can restore the previous version from History after saving.",
-      confirmLabel: "Clear restaurant content"
+        " with the three editable example tables. The previous version stays in History after you save.",
+      confirmLabel: "Reset to template"
     });
     if (!ok) return;
 
-    content.restaurants.feature = blankFeature();
-    content.restaurants.reviews = [];
-    content.restaurants.noteHtml = "";
-    content.restaurants.emptyTitle =
-      content.restaurants.emptyTitle || "Restaurant reviews are coming soon.";
-    content.restaurants.emptyCopy =
-      content.restaurants.emptyCopy ||
-      "We’re building this section table by table. In the meantime, browse the places we already recommend.";
-    content.restaurants.emptyCtaLabel = content.restaurants.emptyCtaLabel || "Browse all places";
-    content.restaurants.emptyCtaHref = content.restaurants.emptyCtaHref || "#explore";
+    const template = clone(RESTAURANT_TEMPLATE);
 
     for (let index = places.length - 1; index >= 0; index -= 1) {
       if (places[index].category === "restaurants") places.splice(index, 1);
     }
-    if (selectedPlaceId && !places.some((place) => place.id === selectedPlaceId)) {
-      selectedPlaceId = null;
-    }
+    template.places.forEach((place) => {
+      const existing = places.findIndex((entry) => entry.id === place.id);
+      if (existing >= 0) places.splice(existing, 1);
+    });
+    places.unshift(...template.places);
+
+    content.restaurants.feature = template.feature;
+    content.restaurants.reviews = template.reviews;
+    content.restaurants.noteHtml = template.noteHtml;
+    content.restaurants.emptyTitle = template.emptyTitle;
+    content.restaurants.emptyCopy = template.emptyCopy;
+    content.restaurants.emptyCtaLabel = template.emptyCtaLabel;
+    content.restaurants.emptyCtaHref = template.emptyCtaHref;
+
+    selectedPlaceId = template.places[0].id;
 
     const category = (content.categories.items || []).find(
       (item) => item.filter === "restaurants"
     );
     if (category) {
       category.href = "#restaurants";
-      category.meta = "Reviews coming soon";
+      category.meta = "3 honest reviews";
     }
 
     E.markDirty();
     E.rerender();
-    A.toast("Restaurant content cleared. Save to publish — History keeps the previous version.");
+    A.toast("Restaurant template restored. Save to publish — History keeps the previous version.");
+  }
+
+  function addRestaurant() {
+    const content = E.state.content;
+    const places = content.explore.places;
+    const id = uniquePlaceId("new-restaurant");
+    const place = {
+      id,
+      name: "New restaurant",
+      category: "restaurants",
+      location: "Switzerland",
+      rating: 0,
+      reviews: 0,
+      price: "",
+      image: "",
+      alt: "",
+      blurb: "",
+      desc: "",
+      best: "",
+      getting: "",
+      budget: "",
+      tags: [],
+      badge: "",
+      hidden: false,
+      review: { score: "", quote: "", text: "" }
+    };
+    places.unshift(place);
+    content.restaurants.reviews.push({
+      placeId: id,
+      name: "New restaurant",
+      score: "",
+      location: "",
+      meta: "",
+      stars: 0,
+      ctaLabel: "Read the review",
+      quote: ""
+    });
+    selectedPlaceId = id;
+    E.markDirty();
+    E.rerender();
+    A.toast("Restaurant added. Edit the card here, or open Places to fill in the full entry.");
   }
 
   /* -------------------------------------------------------------- place actions */
@@ -1637,8 +1803,12 @@
   };
 
   V.handleAction = function handleAction(action, button) {
-    if (action === "restaurants-clear") {
-      clearRestaurants();
+    if (action === "restaurants-reset") {
+      resetRestaurants();
+      return true;
+    }
+    if (action === "restaurants-add") {
+      addRestaurant();
       return true;
     }
     if (action === "place-select") {

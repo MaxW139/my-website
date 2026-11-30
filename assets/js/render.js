@@ -236,7 +236,7 @@
 
   function reviewMarkup(review) {
     const place = findPlace(review.placeId) || {};
-    const name = place.name || review.placeId || "Restaurant review";
+    const name = review.name || place.name || review.placeId || "Restaurant review";
     const score = String(review.score == null ? "" : review.score).trim();
     const starsHtml = Number(review.stars) > 0 ? stars(review.stars) : "";
     const cta = place.id
@@ -272,7 +272,8 @@
     const reviews = (get(content, "restaurants.reviews") || []).filter(
       (review) =>
         review &&
-        (hasText(review.placeId) ||
+        (hasText(review.name) ||
+          hasText(review.placeId) ||
           hasText(review.score) ||
           hasText(review.meta) ||
           hasText(review.quote))

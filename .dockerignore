@@ -1,0 +1,11 @@
+.git
+.DS_Store
+node_modules
+*.log
+
+# Private runtime state is created inside the mounted data disk.
+data/users.json
+data/.session-secret
+data/backups
+data/revisions
+assets/uploads

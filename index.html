@@ -111,7 +111,7 @@
         <div class="hero__foot">
           <div class="hero__stats" id="hero-stats">
             <div><strong>7</strong><span>ways in</span></div>
-            <div><strong>16</strong><span>places to start</span></div>
+            <div><strong>19</strong><span>places to start</span></div>
             <div><strong>4</strong><span>seasons, all worth it</span></div>
           </div>
           <p class="hero__coords" data-cms-html="site.hero.coordsHtml">46.0207° N · 7.7491° E<br>Zermatt, Valais</p>
@@ -147,7 +147,7 @@
             <div class="cat__body">
               <h3>Restaurants</h3>
               <p>Tables with a view, honest rösti, three-hour lunches.</p>
-              <span class="cat__meta">Reviews coming soon</span>
+              <span class="cat__meta">3 honest reviews</span>
             </div>
             <span class="cat__arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg></span>
           </a>
@@ -209,7 +209,7 @@
 
         <div class="explore__bar">
           <div class="filters" id="filters" role="group" aria-label="Filter places by category">
-            <button class="filter is-active" data-filter="all">All <span data-count="all">16</span></button>
+            <button class="filter is-active" data-filter="all">All <span data-count="all">19</span></button>
             <button class="filter" data-filter="attractions">Attractions <span data-count="attractions">6</span></button>
             <button class="filter" data-filter="views">Views <span data-count="views">3</span></button>
             <button class="filter" data-filter="transport">Transport <span data-count="transport">2</span></button>
@@ -234,7 +234,7 @@
           </div>
         </div>
 
-        <p class="results-line" id="results-line" aria-live="polite">Showing 9 of 16 places</p>
+        <p class="results-line" id="results-line" aria-live="polite">Showing 9 of 19 places</p>
         <div class="place-grid" id="place-grid"></div>
         <noscript><p class="noscript-note">Enable JavaScript to filter and save places. The full guide is still readable below.</p></noscript>
         <div class="explore__more">
@@ -250,15 +250,47 @@
             <p class="eyebrow"><span data-cms="restaurants.eyebrow">At the table</span> <span class="num" data-cms="restaurants.num">03</span></p>
             <h2 id="restaurants-title" data-cms-html="restaurants.titleHtml">The best tables<br>come with <em>a view.</em></h2>
           </div>
-          <p class="section-head__lede" data-cms="restaurants.lede">We’re still eating our way across Switzerland. This is where our restaurant reviews will live — honest notes, fair scores, and the tables we’d book again.</p>
+          <p class="section-head__lede" data-cms="restaurants.lede">We eat our way around the country so you don’t have to guess. Three places we’d book again tomorrow — plus the honest notes you won’t find on a menu.</p>
         </header>
 
         <div class="review-layout" id="review-layout">
-          <div class="empty-state review-empty" id="review-empty">
-            <svg class="icon" aria-hidden="true"><use href="#i-fork"/></svg>
-            <h3>Restaurant reviews are coming soon.</h3>
-            <p>We’re building this section table by table. In the meantime, browse the places we already recommend.</p>
-            <a class="btn btn--outline" href="#explore">Browse all places <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <article class="review-feature reveal" id="review-feature">
+            <img src="assets/img/terrace.jpg" alt="Lunch tables on the Eigernordwand restaurant terrace with the Eiger north face behind." loading="lazy" width="1400" height="1050">
+            <div class="review-score" aria-label="Score 9.1 out of 10"><strong>9.1</strong><span>/10</span></div>
+            <div class="review-feature__content">
+              <span class="tag tag--red">Editor’s review</span>
+              <h3>Bergrestaurant<br>Eigernordwand</h3>
+              <p class="review-feature__meta">Grindelwald · Modern alpine · CHF 40–70</p>
+              <blockquote>“The view is the main course. Fortunately, the rösti holds its own.”</blockquote>
+              <button class="link-arrow link-arrow--light" data-feature-place data-place="eigernordwand">Read the review <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            </div>
+          </article>
+          <div class="review-list reveal" id="review-list">
+            <article class="review-item">
+              <div class="review-item__score"><strong>8.9</strong><span>/10</span></div>
+              <div class="review-item__body">
+                <div class="review-item__head">
+                  <h3>Kronenhalle</h3>
+                  <span>Zürich</span>
+                </div>
+                <p class="review-item__meta">Grand old Zürich · CHF 60–120</p>
+                <blockquote>“Picasso on the walls, schnitzel on the plate, waiters who remember your name.”</blockquote>
+                <div class="review-item__foot"><span class="stars" aria-label="5 out of 5 stars">★★★★★</span><button class="link-arrow" data-place="kronenhalle">Read the review <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
+              </div>
+            </article>
+            <article class="review-item">
+              <div class="review-item__score"><strong>8.7</strong><span>/10</span></div>
+              <div class="review-item__body">
+                <div class="review-item__head">
+                  <h3>Chesa</h3>
+                  <span>St. Moritz</span>
+                </div>
+                <p class="review-item__meta">Engadine classics · CHF 50–80</p>
+                <blockquote>“Fondue as theatre, in a wood-panelled room that feels like a hug.”</blockquote>
+                <div class="review-item__foot"><span class="stars" aria-label="4.5 out of 5 stars">★★★★<span class="star-half">★</span></span><button class="link-arrow" data-place="chesa">Read the review <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
+              </div>
+            </article>
+            <aside class="review-note"><strong>How we review.</strong> Every table is visited anonymously and paid for by us. Scores weigh food, service, setting and value — with a little extra for a view worth the climb.</aside>
           </div>
         </div>
       </div>

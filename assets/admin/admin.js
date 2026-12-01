@@ -7,6 +7,27 @@
   const { $, esc } = A;
 
   let currentUser = null;
+  let authStatus = {
+    userCount: 0,
+    maxUsers: 3,
+    registrationOpen: true,
+    registrationCodeRequired: false
+  };
+
+  function seatCounts(status) {
+    const max = status.maxUsers || 3;
+    const count = status.userCount || 0;
+    return { max, count, open: Math.max(0, max - count) };
+  }
+
+  async function refreshAuthStatus() {
+    try {
+      authStatus = await A.api("/api/status");
+    } catch (error) {
+      /* Keep the last known seat count if the status call fails. */
+    }
+    return authStatus;
+  }
 
   function initials(name) {
     return String(name || "?")
@@ -29,7 +50,8 @@
     if (avatar) avatar.textContent = initials(user.name);
   }
 
-  function showAuth(mode, message) {
+  function showAuth(mode, message, status) {
+    if (status) authStatus = status;
     const boot = $("#admin-boot");
     const auth = $("#auth-screen");
     const app = $("#app");
@@ -37,32 +59,60 @@
     if (app) app.hidden = true;
     if (auth) auth.hidden = false;
 
-    const setup = mode === "setup";
+    const register = mode === "register";
+    const { max, count, open } = seatCounts(authStatus);
     const loginForm = $("#login-form");
-    const setupForm = $("#setup-form");
-    if (loginForm) loginForm.hidden = setup;
-    if (setupForm) setupForm.hidden = !setup;
+    const registerForm = $("#register-form");
+    if (loginForm) loginForm.hidden = register;
+    if (registerForm) registerForm.hidden = !register;
 
-    $("#auth-eyebrow").textContent = setup ? "First visit" : "Editor access";
-    $("#auth-title").textContent = setup ? "Make it yours." : "Welcome back.";
-    $("#auth-copy").textContent = setup
-      ? "Create the owner account first. You can add two editors after signing in."
-      : "Sign in to edit the guide. Your changes appear on the public site when you save.";
+    const showRegister = $("#show-register");
+    const showLogin = $("#show-login");
+    if (showRegister) showRegister.hidden = register || !authStatus.registrationOpen;
+    if (showLogin) showLogin.hidden = !register || count === 0;
 
-    const errorBox = $(setup ? "#setup-error" : "#login-error");
+    $("#auth-eyebrow").textContent = register && count === 0 ? "First visit" : "Editor access";
+    if (register) {
+      $("#auth-title").textContent = count === 0 ? "Claim the first seat." : "Claim a seat.";
+      $("#auth-copy").textContent =
+        count === 0
+          ? "Create the first account. The studio holds three people, and the next two can join from this page."
+          : open + " of " + max + " editor seats " + (open === 1 ? "is" : "are") + " open. Create your account and start editing.";
+      $("#register-hint").textContent =
+        count === 0
+          ? "You’ll be the owner: set up the studio, then invite the other two. No code, no CMS."
+          : "Everyone shares the same guide and save history. Use your own name and password.";
+    } else {
+      $("#auth-title").textContent = "Welcome back.";
+      $("#auth-copy").textContent =
+        count === 0
+          ? "No studio accounts yet. Claim the first seat to start editing."
+          : authStatus.registrationOpen
+            ? "Sign in to edit the guide. " + open + " of " + max + " seats are still open."
+            : "All three editor seats are taken. Sign in to keep editing.";
+    }
+
+    const codeField = $("#register-code-field");
+    if (codeField) {
+      codeField.hidden = !authStatus.registrationCodeRequired;
+      const codeInput = $('input[name="code"]', codeField);
+      if (codeInput) codeInput.required = Boolean(authStatus.registrationCodeRequired);
+    }
+
+    const errorBox = $(register ? "#register-error" : "#login-error");
     if (errorBox) {
       errorBox.hidden = !message;
       errorBox.textContent = message || "";
     }
 
-    const otherError = $(setup ? "#login-error" : "#setup-error");
+    const otherError = $(register ? "#login-error" : "#register-error");
     if (otherError) {
       otherError.hidden = true;
       otherError.textContent = "";
     }
 
     setTimeout(() => {
-      const input = $(setup ? '#setup-form input[name="name"]' : '#login-form input[name="username"]');
+      const input = $(register ? '#register-form input[name="name"]' : '#login-form input[name="username"]');
       if (input) input.focus();
     }, 80);
   }
@@ -93,9 +143,14 @@
   async function boot() {
     try {
       const status = await A.api("/api/status");
-      if (status.setupRequired) showAuth("setup");
-      else if (status.user) await enterApp(status.user);
-      else showAuth("login");
+      authStatus = status;
+      if (status.user) {
+        await enterApp(status.user);
+      } else if (status.registrationOpen) {
+        showAuth(status.userCount === 0 ? "register" : "login", "", status);
+      } else {
+        showAuth("login", "All three editor seats are taken. Sign in with your account.", status);
+      }
     } catch (error) {
       showAuth(
         "login",
@@ -137,38 +192,55 @@
       });
     }
 
-    const setupForm = $("#setup-form");
-    if (setupForm) {
-      setupForm.addEventListener("submit", async (event) => {
+    const registerForm = $("#register-form");
+    if (registerForm) {
+      registerForm.addEventListener("submit", async (event) => {
         event.preventDefault();
-        const errorBox = $("#setup-error");
-        const button = $('button[type="submit"]', setupForm);
+        const errorBox = $("#register-error");
+        const button = $('button[type="submit"]', registerForm);
         errorBox.hidden = true;
-        if (setupForm.elements.password.value !== setupForm.elements.confirm.value) {
+        if (registerForm.elements.password.value !== registerForm.elements.confirm.value) {
           errorBox.textContent = "The two passwords don’t match.";
           errorBox.hidden = false;
           return;
         }
         button.disabled = true;
-        button.textContent = "Creating the studio…";
+        button.textContent = "Creating your account…";
         try {
-          const result = await A.api("/api/setup", {
+          const result = await A.api("/api/register", {
             method: "POST",
             body: {
-              name: setupForm.elements.name.value.trim(),
-              username: setupForm.elements.username.value.trim(),
-              password: setupForm.elements.password.value
+              name: registerForm.elements.name.value.trim(),
+              username: registerForm.elements.username.value.trim(),
+              password: registerForm.elements.password.value,
+              code: registerForm.elements.code ? registerForm.elements.code.value.trim() : ""
             }
           });
-          setupForm.reset();
+          registerForm.reset();
           await enterApp(result.user);
         } catch (error) {
           errorBox.textContent = error.message;
           errorBox.hidden = false;
           button.disabled = false;
           button.innerHTML =
-            'Create the studio <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>';
+            'Create my account <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>';
         }
+      });
+    }
+
+    const showRegister = $("#show-register");
+    if (showRegister) {
+      showRegister.addEventListener("click", async () => {
+        const status = await refreshAuthStatus();
+        showAuth("register", "", status);
+      });
+    }
+
+    const showLogin = $("#show-login");
+    if (showLogin) {
+      showLogin.addEventListener("click", async () => {
+        const status = await refreshAuthStatus();
+        showAuth("login", "", status);
       });
     }
   }
@@ -219,15 +291,17 @@
         }
         currentUser = null;
         E.setUser(null);
-        showAuth("login", "You have signed out.");
+        const status = await refreshAuthStatus();
+        showAuth("login", "You have signed out.", status);
       });
     }
 
-    window.addEventListener("alpenglow:unauthorized", () => {
+    window.addEventListener("alpenglow:unauthorized", async () => {
       if (!currentUser) return;
       currentUser = null;
       E.setUser(null);
-      showAuth("login", "Your session has expired. Sign in again to keep editing.");
+      const status = await refreshAuthStatus();
+      showAuth("login", "Your session has expired. Sign in again to keep editing.", status);
     });
 
     window.addEventListener("alpenglow:user-changed", (event) => {

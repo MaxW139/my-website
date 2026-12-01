@@ -13,6 +13,9 @@ services:
         value: /var/data
       - key: ALPENGLOW_UPLOADS_DIR
         value: /var/data/uploads
+      # Optional: uncomment and set a shared code to keep new accounts private.
+      # - key: ALPENGLOW_SIGNUP_CODE
+      #   sync: false
     disk:
       name: alpenglow-data
       mountPath: /var/data

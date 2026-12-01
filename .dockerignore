@@ -1,6 +1,7 @@
 .git
 .DS_Store
 node_modules
+CAS
 *.log
 
 # Private runtime state is created inside the mounted data disk.

@@ -1,5 +1,6 @@
 .DS_Store
 node_modules/
+CAS/
 
 # Private runtime data — never commit
 data/users.json

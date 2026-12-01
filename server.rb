@@ -37,6 +37,9 @@ SESSION_SECRET_FILE = File.join(DATA_DIR, ".session-secret")
 COOKIE_NAME = "alpenglow_session"
 SESSION_TTL = 30 * 24 * 60 * 60
 MAX_USERS = 3
+# Optional shared code for self-service account creation. Leave unset to let
+# the first three people who open /admin claim the seats.
+SIGNUP_CODE = ENV["ALPENGLOW_SIGNUP_CODE"].to_s
 MAX_CONTENT_BYTES = 3_000_000
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 PBKDF2_ITERATIONS = 210_000
@@ -380,8 +383,13 @@ def save_users(users)
   atomic_write(USERS_FILE, JSON.pretty_generate({ "version" => 1, "users" => users }) + "\n")
 end
 
-def setup_required?
-  !File.exist?(USERS_FILE) || load_users.empty?
+def signup_code_required?
+  !SIGNUP_CODE.empty?
+end
+
+def valid_signup_code?(value)
+  return true unless signup_code_required?
+  secure_compare(value.to_s, SIGNUP_CODE)
 end
 
 def public_user(user)
@@ -708,41 +716,54 @@ end
 
 def api_status(req, res)
   user = current_user(req)
+  users = load_users
   json_response(res, 200, {
-    "setupRequired" => setup_required?,
-    "user" => user ? public_user(user) : nil,
-    "userCount" => load_users.length,
-    "maxUsers" => MAX_USERS
+    "setupRequired" => users.empty?,
+    "registrationOpen" => users.length < MAX_USERS,
+    "registrationCodeRequired" => signup_code_required?,
+    "userCount" => users.length,
+    "maxUsers" => MAX_USERS,
+    "user" => user ? public_user(user) : nil
   })
 end
 
-def api_setup(req, res)
-  raise ApiError.new(403, "This site already has an owner.") unless setup_required?
-
+def api_register(req, res)
   body = read_json_body(req)
+  unless valid_signup_code?(body["code"])
+    raise ApiError.new(403, "That studio code isn’t right.")
+  end
+
   name = validate_name!(body["name"])
   username = validate_username!(body["username"])
   password = validate_password!(body["password"])
 
-  user = USERS_LOCK.synchronize do
-    raise ApiError.new(403, "This site already has an owner.") unless load_users.empty?
+  user, registration_left = USERS_LOCK.synchronize do
+    users = load_users
+    raise ApiError.new(403, "All three editor seats are taken.") if users.length >= MAX_USERS
+    if users.any? { |item| item["username"].to_s.downcase == username }
+      raise ApiError.new(422, "That username is already in use.")
+    end
 
     record = {
       "id" => "usr_#{SecureRandom.hex(8)}",
       "name" => name,
       "username" => username,
-      "role" => "owner",
+      "role" => users.empty? ? "owner" : "editor",
       "passwordHash" => hash_password(password),
       "tokenVersion" => 1,
       "createdAt" => now_iso,
       "lastLoginAt" => now_iso
     }
-    save_users([record])
-    record
+    users << record
+    save_users(users)
+    [record, users.length < MAX_USERS]
   end
 
   set_session_cookie(req, res, make_session_token(user))
-  json_response(res, 201, { "user" => public_user(user) })
+  json_response(res, 201, {
+    "user" => public_user(user),
+    "registrationOpen" => registration_left
+  })
 end
 
 def api_login(req, res)
@@ -806,6 +827,8 @@ def api_users_get(req, res)
   json_response(res, 200, {
     "users" => users,
     "maxUsers" => MAX_USERS,
+    "registrationOpen" => users.length < MAX_USERS,
+    "registrationCodeRequired" => signup_code_required?,
     "canManage" => user["role"] == "owner"
   })
 end
@@ -963,8 +986,8 @@ def handle(req, res)
     json_response(res, 200, { "ok" => true })
   when method == "GET" && path == "/api/status"
     api_status(req, res)
-  when method == "POST" && path == "/api/setup"
-    api_setup(req, res)
+  when method == "POST" && (path == "/api/register" || path == "/api/setup")
+    api_register(req, res)
   when method == "POST" && path == "/api/login"
     api_login(req, res)
   when method == "POST" && path == "/api/logout"
@@ -1047,7 +1070,8 @@ puts "  Alpenglow Studio"
 puts "  Public site   http://#{BIND}:#{PORT}/"
 puts "  Editor        http://#{BIND}:#{PORT}/admin"
 puts ""
-puts "  First visit: create the owner account, then add two editors."
+puts "  First visit: claim an editor seat. The studio holds three people."
+puts "  New accounts: #{signup_code_required? ? 'studio code required' : 'open until all three seats are taken'}."
 puts "  Press Ctrl+C to stop."
 puts ""
 

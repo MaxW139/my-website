@@ -48,8 +48,8 @@
           <button class="btn btn--primary btn--wide" type="submit">Sign in <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
         </form>
 
-        <form class="auth__form" id="setup-form" autocomplete="on" hidden>
-          <p class="auth__hint">First visit? Create the owner account. You can add two more editors afterwards.</p>
+        <form class="auth__form" id="register-form" autocomplete="on" hidden>
+          <p class="auth__hint" id="register-hint">The studio holds three people. Create your account and the guide is yours to edit.</p>
           <label class="field">
             <span>Your name</span>
             <input type="text" name="name" autocomplete="name" required placeholder="e.g. Max Woodworth">
@@ -68,9 +68,18 @@
               <input type="password" name="confirm" autocomplete="new-password" required minlength="10">
             </label>
           </div>
-          <p class="auth__error" id="setup-error" role="alert" hidden></p>
-          <button class="btn btn--primary btn--wide" type="submit">Create the studio <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <label class="field" id="register-code-field" hidden>
+            <span>Studio code</span>
+            <input type="text" name="code" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Ask the person who set up the studio">
+          </label>
+          <p class="auth__error" id="register-error" role="alert" hidden></p>
+          <button class="btn btn--primary btn--wide" type="submit">Create my account <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
         </form>
+
+        <div class="auth__switch">
+          <button class="auth__switch-btn" type="button" id="show-register" hidden>New here? Claim an editor seat</button>
+          <button class="auth__switch-btn" type="button" id="show-login" hidden>Already have an account? Sign in</button>
+        </div>
 
         <p class="auth__foot">Alpenglow is an independent demo guide. <a href="/">Back to the site</a></p>
       </div>

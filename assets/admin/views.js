@@ -98,7 +98,7 @@
       label: "People",
       eyebrow: "Studio",
       title: "People",
-      description: "Three accounts can edit this guide. The owner can add or remove the two editors."
+      description: "Three seats for three editors. The owner can add, remove or reset accounts."
     },
     {
       id: "history",
@@ -1261,11 +1261,13 @@
               esc(user.id) +
               '">Change name</button>'
             : "") +
-          '<button class="btn btn--ghost" type="button" data-action="team-password" data-user-id="' +
-          esc(user.id) +
-          '">' +
-          (isSelf ? "Change password" : "Reset password") +
-          "</button>" +
+          (isSelf || isOwner
+            ? '<button class="btn btn--ghost" type="button" data-action="team-password" data-user-id="' +
+              esc(user.id) +
+              '">' +
+              (isSelf ? "Change password" : "Reset password") +
+              "</button>"
+            : "") +
           (canRemove
             ? '<button class="btn btn--danger" type="button" data-action="team-remove" data-user-id="' +
               esc(user.id) +
@@ -1276,19 +1278,45 @@
       })
       .join("");
 
+    const openSeats = Math.max(0, max - users.length);
+    const studioLink = String(window.location.origin || "") + "/admin";
+    const shareNote =
+      isOwner && openSeats > 0
+        ? "They will be able to edit every part of the guide. You can also share <strong>" +
+          esc(studioLink) +
+          "</strong> and let the next person claim an open seat" +
+          (teamUsers.registrationCodeRequired ? " with the studio code." : ".")
+        : "They will be able to edit every part of the guide. The owner stays the only person who can manage accounts.";
+
     const addForm =
       isOwner && users.length < max
-        ? '<div class="add-person"><h3>Add an editor</h3><p>They will be able to edit every part of the guide. The owner stays the only person who can manage accounts.</p><form id="add-person-form"><label class="field"><span>Name</span><input type="text" name="name" required minlength="2" maxlength="60" placeholder="e.g. Anna Meier"></label><label class="field"><span>Username</span><input type="text" name="username" required pattern="[a-z0-9][a-z0-9._\\-]{2,31}" placeholder="anna"></label><label class="field"><span>Temporary password</span><input type="password" name="password" required minlength="10" autocomplete="new-password" placeholder="At least 10 characters"></label><button class="btn btn--primary" type="submit">Add person</button></form></div>'
+        ? '<div class="add-person"><h3>Add an editor</h3><p>' +
+          shareNote +
+          '</p><form id="add-person-form"><label class="field"><span>Name</span><input type="text" name="name" required minlength="2" maxlength="60" placeholder="e.g. Anna Meier"></label><label class="field"><span>Username</span><input type="text" name="username" required pattern="[a-z0-9][a-z0-9._\\-]{2,31}" placeholder="anna"></label><label class="field"><span>Temporary password</span><input type="password" name="password" required minlength="10" autocomplete="new-password" placeholder="At least 10 characters"></label><button class="btn btn--primary" type="submit">Add person</button></form></div>'
         : isOwner
         ? '<p class="empty-note">All three accounts are in use. Remove an editor before adding someone else.</p>'
-        : '<p class="empty-note">The owner manages who can edit the guide. You can change your own name and password here.</p>';
+        : '<p class="empty-note">' +
+          esc(
+            openSeats > 0
+              ? "There are " +
+                  openSeats +
+                  " open seat" +
+                  (openSeats === 1 ? "" : "s") +
+                  ". The next person to open the studio can create an account."
+              : "All three seats are in use. You can change your own name and password here."
+          ) +
+          "</p>";
 
     root.innerHTML =
       '<section class="panel"><div class="panel__head"><div><h2>Three people, one guide</h2><p>' +
       users.length +
       " of " +
       max +
-      ' accounts are in use. Everyone shares the same content and the same save history; each person signs in with their own password.</p></div><button class="btn btn--ghost btn--small" type="button" data-action="team-refresh"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg> Refresh</button></div><div class="team-grid">' +
+      " seats are in use. Everyone shares the same content and the same save history; each person signs in with their own password." +
+      (openSeats > 0 && !isOwner
+        ? " The next person can claim a seat from the sign-in page."
+        : "") +
+      '</p></div><button class="btn btn--ghost btn--small" type="button" data-action="team-refresh"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg> Refresh</button></div><div class="team-grid">' +
       cards +
       "</div>" +
       addForm +

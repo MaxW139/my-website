@@ -17,7 +17,15 @@ Open:
 - Public site: <http://127.0.0.1:4173/>
 - Editor: <http://127.0.0.1:4173/admin>
 
-The first visit to `/admin` creates the owner account. After that, the owner can add two more editors under **People**. Usernames, passwords and content all live in `data/` and are never served publicly by the server.
+The studio holds exactly three accounts. The first three people to open `/admin` can create an account: the first becomes the owner, the next two become editors. Everyone can edit every part of the guide. The owner can also add the remaining editors under **People** instead of sharing the sign-up page. Usernames, passwords and content all live in `data/` and are never served publicly by the server.
+
+The studio sign-up closes automatically once all three seats are taken. If you want a private studio, set a shared code before the first sign-up:
+
+```sh
+ALPENGLOW_SIGNUP_CODE="choose-a-long-code" ruby server.rb
+```
+
+New accounts then need that code. The owner account is always created on the same screen and uses the same code.
 
 The server binds to `127.0.0.1` by default. Set `PORT` or `BIND` to change that:
 
@@ -53,13 +61,16 @@ Static hosting alone (GitHub Pages, a plain Vercel deployment, Netlify drop) can
 
 ### Render (Docker + persistent disk)
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/MaxW139/my-website)
+
 The included `render.yaml` describes a Docker web service with a 1 GB disk mounted at `/var/data`.
 
 1. Push this repository to GitHub.
 2. In Render, choose **New → Blueprint** and select the repository.
 3. Apply the blueprint. The persistent disk is required; Render’s free instance type does not support disks.
-4. Open the generated `onrender.com` address, go to `/admin` and create the owner account.
-5. Add the other two editors under **People**.
+4. Open the generated `onrender.com` address and go straight to `/admin`. Claim the first seat before sharing the link.
+5. Send the same `/admin` link to the other two editors, or add them under **People**. Sign-up closes automatically after three accounts.
+6. Optional: add an `ALPENGLOW_SIGNUP_CODE` environment variable in Render to require a shared code for new accounts. Set it before the first sign-up if you want the studio private.
 
 The container reads these environment variables:
 
@@ -67,6 +78,7 @@ The container reads these environment variables:
 | --- | --- | --- |
 | `ALPENGLOW_DATA_DIR` | Content, users, sessions, backups and revisions | `/var/data` |
 | `ALPENGLOW_UPLOADS_DIR` | Uploaded images | `/var/data/uploads` |
+| `ALPENGLOW_SIGNUP_CODE` | Optional shared code for new accounts | unset (open sign-up) |
 | `BIND` | Network interface | `0.0.0.0` |
 | `PORT` | HTTP port | supplied by Render |
 

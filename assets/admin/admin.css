@@ -321,6 +321,27 @@ svg.icon {
   line-height: 1.5;
 }
 
+.auth__switch {
+  margin-top: 18px;
+  text-align: center;
+}
+
+.auth__switch-btn {
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--red);
+  font: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.auth__switch-btn:hover {
+  color: var(--ink);
+}
+
 .auth__foot {
   margin-top: 24px;
   padding-top: 18px;

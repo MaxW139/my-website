@@ -1970,6 +1970,123 @@ details.repeat-item .repeat-item__body {
   gap: 8px;
 }
 
+.merge-reload {
+  margin-top: 12px;
+}
+
+.merge-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font-size: 11px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.merge-link:hover {
+  color: var(--red);
+}
+
+.merge-bulk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 2px;
+}
+
+.merge-conflict {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+}
+
+.merge-conflict.is-answered {
+  border-color: rgba(47, 138, 90, 0.4);
+  background: rgba(47, 138, 90, 0.04);
+}
+
+.merge-conflict__label {
+  margin-bottom: 9px;
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.merge-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.merge-option {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--card);
+  cursor: pointer;
+  transition: border-color 0.18s var(--ease), background 0.18s var(--ease);
+}
+
+.merge-option:hover {
+  border-color: var(--line-strong);
+}
+
+.merge-option.is-selected {
+  border-color: var(--red);
+  background: rgba(197, 58, 44, 0.04);
+}
+
+.merge-option input {
+  margin: 0;
+  accent-color: var(--red);
+}
+
+.merge-option__head {
+  color: var(--ink-2);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.merge-option__value {
+  max-height: 120px;
+  overflow: auto;
+  color: var(--ink);
+  font-size: 11px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.merge-json {
+  margin: 0;
+  padding: 0;
+  background: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.merge-removed {
+  color: var(--red-dark);
+  font-style: italic;
+}
+
+@media (max-width: 640px) {
+  .merge-options {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ----------------------------------------------------------------- toast */
 
 .admin-toast {

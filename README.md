@@ -27,6 +27,17 @@ There is one website. The editor opens over the guide in an overlay, so there is
 
 Every save is a commit. **History** lists the last 30 saves, previews any version, and restores an old one as a new commit — nothing is overwritten or lost.
 
+### When two people save at once
+
+The editor remembers the version you opened. If someone saves first, **Save changes** offers **Merge my changes** instead of overwriting their work:
+
+- changes to different fields are combined automatically;
+- places, reviews, seasons and photo credits are matched by their stable ids, so adding or editing different entries also combines;
+- only fields that both people changed ask you to choose **Keep mine** or **Use latest**;
+- photos you uploaded but have not saved yet stay attached to the merge.
+
+The merged result appears in the editor as unsaved changes. Review it, then choose **Save merged version** (or **Review in editor** first). The other person’s save remains in History, and the merged save becomes the next version on top of it.
+
 ### Connecting GitHub
 
 The editor never stores a password. It uses a GitHub token that you create and can revoke at any time.
@@ -91,6 +102,7 @@ admin.html                  editor shell
 assets/css/style.css        public design
 assets/admin/               editor styles and scripts
 assets/admin/github.js      GitHub auth, content, images and history
+assets/admin/merge.js       three-way merge for simultaneous edits
 assets/js/content.js        generated content loaded by the public page
 assets/js/render.js         renders the content model into the page
 assets/js/main.js           filters, saved list, place modal, editor overlay

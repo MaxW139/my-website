@@ -14,6 +14,7 @@
     user: null,
     section: "site",
     saving: false,
+    merging: false,
     dirty: false,
     listSchemas: new Map(),
     pendingUploads: new Map(),
@@ -659,20 +660,233 @@
     setTimeout(() => URL.revokeObjectURL(link.href), 2000);
   }
 
+  function previewConflictValue(value) {
+    if (value === undefined) {
+      return '<span class="merge-removed">Removed</span>';
+    }
+    if (value === null || value === "") {
+      return '<span class="merge-removed">Empty</span>';
+    }
+    if (typeof value === "string") {
+      return esc(value.length > 220 ? value.slice(0, 220) + "…" : value);
+    }
+    if (typeof value === "number" || typeof value === "boolean") {
+      return esc(String(value));
+    }
+    const json = JSON.stringify(value, null, 2);
+    return (
+      '<pre class="merge-json">' +
+      esc(json.length > 360 ? json.slice(0, 360) + "…" : json) +
+      "</pre>"
+    );
+  }
+
+  function applyMergedContent(merged, latest) {
+    state.content = merged;
+    state.saved = clone(latest.content);
+    state.version = Number(latest.content.version) || state.version;
+    state.commitSha = latest.commitSha;
+    refreshSaveState();
+    renderCurrentSection();
+    schedulePreview();
+  }
+
+  async function mergeLatest() {
+    if (state.merging || !state.content || !state.saved) return;
+    if (!A.Merge) {
+      A.toast("The merge helper did not load. Reload the page and try again.", true);
+      return;
+    }
+
+    state.merging = true;
+    const button = $("[data-merge-changes]");
+    if (button) {
+      button.disabled = true;
+      button.textContent = "Merging…";
+    }
+    const base = clone(state.saved);
+    const mine = clone(state.content);
+
+    try {
+      const latest = await A.GitHub.getContent();
+      const modal = $("#admin-modal");
+      if (!modal || modal.hidden) return;
+      const result = A.Merge.threeWay(base, mine, latest.content);
+      if (result.conflicts.length) {
+        showMergeConflicts(result, latest, base, mine);
+      } else {
+        showMergeReview(result.content, latest, 0);
+      }
+    } catch (error) {
+      A.toast(error.message, true);
+      if (button) {
+        button.disabled = false;
+        button.textContent = "Merge my changes";
+      }
+    } finally {
+      state.merging = false;
+    }
+  }
+
+  function showMergeConflicts(result, latest, base, mine) {
+    const conflicts = result.conflicts;
+    const cards = conflicts
+      .map((conflict, index) => {
+        const name = "merge-choice-" + index;
+        return (
+          '<section class="merge-conflict" data-conflict-index="' +
+          index +
+          '"><p class="merge-conflict__label">' +
+          esc(conflict.label || "Content") +
+          '</p><div class="merge-options">' +
+          '<label class="merge-option"><input type="radio" name="' +
+          name +
+          '" value="mine"><span class="merge-option__head">Keep mine</span><span class="merge-option__value">' +
+          previewConflictValue(conflict.mine) +
+          "</span></label>" +
+          '<label class="merge-option"><input type="radio" name="' +
+          name +
+          '" value="theirs"><span class="merge-option__head">Use latest</span><span class="merge-option__value">' +
+          previewConflictValue(conflict.theirs) +
+          "</span></label></div></section>"
+        );
+      })
+      .join("");
+
+    A.openModal({
+      title: "Merge your changes",
+      wide: true,
+      body:
+        '<p class="modal-copy">Everything that changed in only one place was combined automatically. <strong>' +
+        conflicts.length +
+        " field" +
+        (conflicts.length === 1 ? "" : "s") +
+        "</strong> changed in both versions. Choose what to keep for each one.</p>" +
+        '<div class="merge-bulk"><button class="btn btn--ghost btn--small" type="button" data-merge-all="mine">Keep all mine</button><button class="btn btn--ghost btn--small" type="button" data-merge-all="theirs">Use latest for all</button></div>' +
+        cards,
+      footer:
+        '<button class="btn btn--ghost" type="button" data-modal-close>Cancel</button>' +
+        '<button class="btn btn--primary" type="button" data-merge-continue disabled>Choose ' +
+        conflicts.length +
+        " more</button>",
+      onMount: (body, foot) => {
+        const continueButton = $("[data-merge-continue]", foot);
+        const choices = {};
+
+        const update = () => {
+          const answered = Object.keys(choices).length;
+          continueButton.disabled = answered < conflicts.length;
+          continueButton.textContent =
+            answered < conflicts.length
+              ? "Choose " + (conflicts.length - answered) + " more"
+              : "Review merged version";
+        };
+
+        const select = (input) => {
+          const card = input.closest("[data-conflict-index]");
+          if (!card) return;
+          const index = Number(card.dataset.conflictIndex);
+          choices[index] = input.value;
+          $$(".merge-option", card).forEach((option) => {
+            option.classList.toggle("is-selected", option.contains(input));
+          });
+          card.classList.add("is-answered");
+          update();
+        };
+
+        body.addEventListener("change", (event) => {
+          const input = event.target.closest('input[type="radio"]');
+          if (input) select(input);
+        });
+
+        body.addEventListener("click", (event) => {
+          const bulk = event.target.closest("[data-merge-all]");
+          if (!bulk) return;
+          const value = bulk.dataset.mergeAll;
+          conflicts.forEach((conflict, index) => {
+            const input = $(
+              'input[name="merge-choice-' + index + '"][value="' + value + '"]',
+              body
+            );
+            if (input) select(input);
+          });
+        });
+
+        continueButton.addEventListener("click", () => {
+          const choiceMap = {};
+          conflicts.forEach((conflict, index) => {
+            choiceMap[conflict.key] = choices[index] === "theirs" ? "theirs" : "mine";
+          });
+          const final = A.Merge.threeWay(base, mine, latest.content, {
+            choices: choiceMap
+          });
+          if (final.conflicts.length) {
+            A.toast("Some conflicts still need a decision.", true);
+            return;
+          }
+          A.closeModal();
+          showMergeReview(final.content, latest, conflicts.length);
+        });
+      }
+    });
+  }
+
+  function showMergeReview(merged, latest, conflictCount) {
+    const changed = !A.Merge.deepEqual(merged, latest.content);
+    A.openModal({
+      title: conflictCount ? "Merged with your choices" : "Merged cleanly",
+      body:
+        '<p class="modal-copy">' +
+        (conflictCount
+          ? "Your decisions are applied and everything else was combined automatically."
+          : "Your edits and the latest saved version were combined automatically.") +
+        " Nothing has been saved yet.</p>" +
+        '<p class="modal-copy" style="margin-top:10px">Review the merged guide, then save it as the next version. The other editor’s work stays in the history.</p>' +
+        (changed
+          ? ""
+          : '<p class="modal-copy" style="margin-top:10px"><strong>Your changes are already in the latest version.</strong> There is nothing new to save.</p>'),
+      footer:
+        '<button class="btn btn--ghost" type="button" data-modal-close>Cancel</button>' +
+        '<button class="btn btn--ghost" type="button" data-merge-review>Review in editor</button>' +
+        (changed
+          ? '<button class="btn btn--primary" type="button" data-merge-save>Save merged version</button>'
+          : ""),
+      onMount: (_body, foot) => {
+        $("[data-merge-review]", foot).addEventListener("click", () => {
+          A.closeModal();
+          applyMergedContent(merged, latest);
+          A.toast("Merged. Review the result, then save when you’re ready.");
+        });
+        const save = $("[data-merge-save]", foot);
+        if (save) {
+          save.addEventListener("click", async () => {
+            A.closeModal();
+            applyMergedContent(merged, latest);
+            await saveContent();
+          });
+        }
+      }
+    });
+  }
+
   function showConflict(message) {
     A.openModal({
       title: "Someone saved before you",
       body:
         '<p class="modal-copy">' +
         esc(message || "A newer version of the guide exists on GitHub.") +
-        "</p><p class=\"modal-copy\" style=\"margin-top:10px\">Your edits are still in this tab. Download a copy before reloading if you want to compare them.</p>",
+        "</p><p class=\"modal-copy\" style=\"margin-top:10px\">Your edits are still in this tab. Alpenglow can combine them with the latest saved version, and only ask you about fields you both changed.</p>" +
+        '<p class="modal-copy merge-reload"><button class="merge-link" type="button" data-reload-latest>Reload the latest version and discard my edits</button></p>',
       footer:
         '<button class="btn btn--ghost" type="button" data-download-draft>Download my draft</button>' +
         '<button class="btn btn--ghost" type="button" data-modal-close>Keep editing</button>' +
-        '<button class="btn btn--primary" type="button" data-reload-latest>Reload latest</button>',
-      onMount: (_body, foot) => {
+        '<button class="btn btn--primary" type="button" data-merge-changes>Merge my changes</button>',
+      onMount: (body, foot) => {
         $("[data-download-draft]", foot).addEventListener("click", downloadDraft);
-        $("[data-reload-latest]", foot).addEventListener("click", async () => {
+        $("[data-merge-changes]", foot).addEventListener("click", () => {
+          mergeLatest().catch((error) => A.toast(error.message, true));
+        });
+        $("[data-reload-latest]", body).addEventListener("click", async () => {
           try {
             await loadFromServer();
             A.closeModal();

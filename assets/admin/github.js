@@ -78,6 +78,12 @@
     return "/repos/" + OWNER + "/" + REPO + path;
   }
 
+  /* GitHub serves some reads from a short-lived cache. A unique query string
+     makes ref and content reads return the commit that was just pushed. */
+  function fresh(path) {
+    return path + (path.indexOf("?") === -1 ? "?" : "&") + "t=" + Date.now();
+  }
+
   function normalizeUser(account) {
     const login = String(account.login || "");
     return {
@@ -206,11 +212,15 @@
   async function getContent(ref) {
     let commitSha = "";
     if (!ref) {
-      const refData = await request(repoPath("/git/ref/heads/" + BRANCH));
+      const refData = await request(fresh(repoPath("/git/ref/heads/" + BRANCH)));
       commitSha = refData.object.sha;
     }
 
-    const query = "?ref=" + encodeURIComponent(ref || commitSha || BRANCH);
+    const query =
+      "?ref=" +
+      encodeURIComponent(ref || commitSha || BRANCH) +
+      "&t=" +
+      Date.now();
     const file = await request(
       repoPath("/contents/" + CONTENT_PATH + query)
     );
@@ -339,7 +349,7 @@
     const uploads = Array.isArray(settings.uploads) ? settings.uploads : [];
     validateContent(content);
 
-    const refData = await request(repoPath("/git/ref/heads/" + BRANCH));
+    const refData = await request(fresh(repoPath("/git/ref/heads/" + BRANCH)));
     const parentSha = refData.object.sha;
     if (settings.baseCommitSha && parentSha !== settings.baseCommitSha) {
       throw new ApiError(
@@ -431,11 +441,13 @@
 
   async function listCommits(limit) {
     const commits = await request(
-      repoPath(
-        "/commits?path=" +
-          encodeURIComponent(CONTENT_PATH) +
-          "&per_page=" +
-          (Number(limit) || 30)
+      fresh(
+        repoPath(
+          "/commits?path=" +
+            encodeURIComponent(CONTENT_PATH) +
+            "&per_page=" +
+            (Number(limit) || 30)
+        )
       )
     );
     return (commits || []).map((commit) => {
@@ -465,7 +477,7 @@
     let entries = [];
     try {
       const tree = await request(
-        repoPath("/git/trees/" + encodeURIComponent(BRANCH) + "?recursive=1")
+        fresh(repoPath("/git/trees/" + encodeURIComponent(BRANCH) + "?recursive=1"))
       );
       entries = Array.isArray(tree.tree) ? tree.tree : [];
       if (tree.truncated) entries = [];

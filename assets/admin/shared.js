@@ -1,4 +1,4 @@
-/* Alpenglow Studio — shared helpers, API and dialogs. */
+/* Alpenglow Studio — shared helpers and dialogs. */
 (function () {
   "use strict";
 
@@ -42,8 +42,8 @@
   A.imageSrc = (value) => {
     const source = String(value == null ? "" : value).trim();
     if (!source) return "";
-    if (/^(https?:\/\/|\/|data:)/i.test(source)) return source;
-    return "/" + source.replace(/^\.?\//, "");
+    if (/^(https?:\/\/|data:|blob:)/i.test(source)) return source;
+    return source.replace(/^\.?\//, "");
   };
 
   A.debounce = (fn, wait) => {
@@ -63,76 +63,6 @@
     }
   }
   A.ApiError = ApiError;
-
-  A.api = async function api(path, options) {
-    const settings = Object.assign({ method: "GET" }, options || {});
-    const headers = Object.assign({ Accept: "application/json" }, settings.headers || {});
-    const method = String(settings.method || "GET").toUpperCase();
-    if (method !== "GET" && method !== "HEAD") headers["X-Alpenglow"] = "1";
-
-    const request = {
-      method,
-      credentials: "same-origin",
-      headers
-    };
-
-    if (settings.body !== undefined) {
-      headers["Content-Type"] = "application/json";
-      request.body = JSON.stringify(settings.body);
-    }
-
-    let response;
-    try {
-      response = await fetch(path, request);
-    } catch (error) {
-      throw new ApiError("Can’t reach the studio server. Is it running?", 0);
-    }
-
-    const type = response.headers.get("content-type") || "";
-    let data = null;
-    if (type.includes("application/json")) {
-      data = await response.json().catch(() => null);
-    }
-
-    if (!response.ok) {
-      if (response.status === 401) {
-        window.dispatchEvent(new CustomEvent("alpenglow:unauthorized"));
-      }
-      throw new ApiError(
-        (data && data.error) || "The server couldn’t complete that request.",
-        response.status
-      );
-    }
-
-    return data;
-  };
-
-  A.uploadImage = async function uploadImage(file) {
-    const url = "/api/upload?name=" + encodeURIComponent(file.name || "image");
-    let response;
-    try {
-      response = await fetch(url, {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "X-Alpenglow": "1", Accept: "application/json" },
-        body: file
-      });
-    } catch (error) {
-      throw new ApiError("Can’t reach the studio server. Is it running?", 0);
-    }
-
-    const data = await response.json().catch(() => null);
-    if (!response.ok) {
-      if (response.status === 401) {
-        window.dispatchEvent(new CustomEvent("alpenglow:unauthorized"));
-      }
-      throw new ApiError(
-        (data && data.error) || "The image could not be uploaded.",
-        response.status
-      );
-    }
-    return data;
-  };
 
   /* ------------------------------------------------------------------ toast */
 

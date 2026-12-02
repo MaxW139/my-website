@@ -35,68 +35,44 @@
         <button class="auth__close" type="button" data-close-editor aria-label="Close editor">
           <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
         </button>
-        <a class="auth__brand" href="/">
+        <a class="auth__brand" href="./" data-close-editor>
           <span class="mark" aria-hidden="true"></span>
           <span><strong>Alpenglow</strong><small>A traveller’s guide to Switzerland</small></span>
         </a>
         <p class="eyebrow" id="auth-eyebrow">Editor access</p>
-        <h2 id="auth-title">Welcome back.</h2>
-        <p class="auth__copy" id="auth-copy">Sign in to edit the guide. Your changes appear on the public site when you save.</p>
+        <h2 id="auth-title">Connect GitHub.</h2>
+        <p class="auth__copy" id="auth-copy">Alpenglow saves straight to its GitHub repository. Connect your account to edit the guide.</p>
 
-        <form class="auth__form" id="login-form" autocomplete="on">
+        <p class="auth__hint"><strong>One-time setup.</strong> Create a GitHub token for <strong>MaxW139/my-website</strong> with <strong>Contents: read and write</strong>, then paste it below. The owner can use a fine-grained token; editors should use a classic token with the <code>repo</code> scope.</p>
+
+        <form class="auth__form" id="github-form" autocomplete="off">
           <label class="field">
-            <span>Username</span>
-            <input type="text" name="username" autocomplete="username" required autocapitalize="none" spellcheck="false">
+            <span>GitHub token</span>
+            <div class="auth__token-row">
+              <input type="password" name="token" id="github-token" autocomplete="off" autocapitalize="none" spellcheck="false" required placeholder="github_pat_… or ghp_…">
+              <button class="auth__toggle" type="button" id="toggle-token" aria-label="Show token">Show</button>
+            </div>
           </label>
-          <label class="field">
-            <span>Password</span>
-            <input type="password" name="password" autocomplete="current-password" required>
-          </label>
-          <p class="auth__error" id="login-error" role="alert" hidden></p>
-          <button class="btn btn--primary btn--wide" type="submit">Sign in <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <label class="check auth__remember"><input type="checkbox" name="remember" checked> <span>Remember this device</span></label>
+          <p class="auth__error" id="auth-error" role="alert" hidden></p>
+          <button class="btn btn--primary btn--wide" type="submit">Connect GitHub <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
         </form>
 
-        <form class="auth__form" id="register-form" autocomplete="on" hidden>
-          <p class="auth__hint" id="register-hint">The studio holds three people. Create your account and the guide is yours to edit.</p>
-          <label class="field">
-            <span>Your name</span>
-            <input type="text" name="name" autocomplete="name" required placeholder="e.g. Max Woodworth">
-          </label>
-          <label class="field">
-            <span>Username</span>
-            <input type="text" name="username" autocomplete="username" required autocapitalize="none" spellcheck="false" placeholder="letters, numbers, dots or dashes">
-          </label>
-          <div class="grid-2">
-            <label class="field">
-              <span>Password</span>
-              <input type="password" name="password" autocomplete="new-password" required minlength="10">
-            </label>
-            <label class="field">
-              <span>Confirm password</span>
-              <input type="password" name="confirm" autocomplete="new-password" required minlength="10">
-            </label>
-          </div>
-          <label class="field" id="register-code-field" hidden>
-            <span>Studio code</span>
-            <input type="text" name="code" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Ask the person who set up the studio">
-          </label>
-          <p class="auth__error" id="register-error" role="alert" hidden></p>
-          <button class="btn btn--primary btn--wide" type="submit">Create my account <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
-        </form>
-
-        <div class="auth__switch">
-          <button class="auth__switch-btn" type="button" id="show-register" hidden>New here? Claim an editor seat</button>
-          <button class="auth__switch-btn" type="button" id="show-login" hidden>Already have an account? Sign in</button>
+        <div class="auth__links">
+          <a href="https://github.com/settings/personal-access-tokens/new?name=Alpenglow%20editor&amp;description=Edit%20the%20Alpenglow%20guide&amp;target_name=MaxW139&amp;expires_in=90&amp;contents=write" target="_blank" rel="noopener">Create a fine-grained token</a>
+          <a href="https://github.com/settings/tokens/new?scopes=repo&amp;description=Alpenglow%20editor" target="_blank" rel="noopener">Editors: create a classic token</a>
+          <a href="https://github.com/MaxW139/my-website/settings/access" target="_blank" rel="noopener">Manage repository access</a>
         </div>
 
-        <p class="auth__foot">Alpenglow is an independent demo guide. <a href="/">Back to the site</a></p>
+        <p class="auth__note">The token stays in this browser and is sent only to api.github.com. Sign out to remove it, or revoke it anytime on GitHub.</p>
+        <p class="auth__foot">Alpenglow is an independent demo guide. <a href="./" data-close-editor>Back to the site</a></p>
       </div>
     </div>
   </section>
 
   <div class="app" id="app" hidden>
     <header class="topbar">
-      <a class="topbar__brand" href="/" aria-label="Alpenglow home">
+      <a class="topbar__brand" href="./" aria-label="Alpenglow home" data-close-editor>
         <span class="mark" aria-hidden="true"></span>
         <span><strong>Alpenglow</strong><small>Studio</small></span>
       </a>
@@ -108,14 +84,14 @@
         <button class="btn btn--ghost btn--small embed-exit" id="embed-exit" type="button" data-close-editor>
           Done editing <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
         </button>
-        <a class="btn btn--ghost btn--small topbar__view-site" href="/" target="_blank" rel="noopener">View site <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg></a>
+        <a class="btn btn--ghost btn--small topbar__view-site" href="./" target="_blank" rel="noopener">View site <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg></a>
         <button class="topbar__user" id="user-menu" type="button" aria-haspopup="true" aria-expanded="false">
           <span class="avatar" id="user-avatar">A</span>
           <span class="topbar__user-text"><strong id="topbar-user">Owner</strong><small id="topbar-role">Owner</small></span>
           <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
         </button>
         <div class="user-menu" id="user-menu-panel" hidden>
-          <button type="button" data-change-password>Change my password</button>
+          <a id="github-profile" href="https://github.com/MaxW139" target="_blank" rel="noopener">GitHub profile</a>
           <button type="button" id="logout-btn">Sign out</button>
         </div>
       </div>
@@ -125,8 +101,8 @@
       <aside class="sidebar">
         <nav id="sidebar-nav" aria-label="Editor sections"></nav>
         <div class="sidebar__foot">
-          <p>Changes are saved as numbered versions. The public site updates immediately after saving.</p>
-          <a href="/" target="_blank" rel="noopener">Open the public site</a>
+          <p>Every save is a GitHub commit. The public site updates in about a minute.</p>
+          <a href="./" target="_blank" rel="noopener">Open the public site</a>
         </div>
       </aside>
 
@@ -158,9 +134,9 @@
           <aside class="preview" id="preview-panel">
             <div class="preview__head">
               <span><span class="live-dot" aria-hidden="true"></span> Live preview</span>
-              <a href="/" target="_blank" rel="noopener">Open <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg></a>
+              <a href="./" target="_blank" rel="noopener">Open <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg></a>
             </div>
-            <iframe id="preview-frame" src="/?preview=1" title="Live preview of the public site" loading="lazy"></iframe>
+            <iframe id="preview-frame" src="index.html?preview=1" title="Live preview of the public site" loading="lazy"></iframe>
           </aside>
         </div>
       </main>
@@ -200,6 +176,7 @@
   </svg>
 
   <script src="assets/admin/shared.js" defer></script>
+  <script src="assets/admin/github.js" defer></script>
   <script src="assets/admin/editor.js" defer></script>
   <script src="assets/admin/views.js" defer></script>
   <script src="assets/admin/admin.js" defer></script>

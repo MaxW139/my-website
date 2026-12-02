@@ -8,7 +8,7 @@
   const { esc, clone } = A;
 
   let selectedPlaceId = null;
-  let teamUsers = null;
+  let teamData = null;
   let historyEntries = null;
 
   V.sections = [
@@ -1205,284 +1205,121 @@
 
   function renderTeam(root) {
     root.innerHTML =
-      '<section class="panel"><div class="panel__head"><div><h2>People</h2><p>Loading the studio accounts…</p></div></div><p class="empty-note">One moment.</p></section>';
+      '<section class="panel"><div class="panel__head"><div><h2>People</h2><p>Loading GitHub access…</p></div></div><p class="empty-note">One moment.</p></section>';
     loadTeam();
   }
 
   async function loadTeam() {
     try {
-      const data = await A.api("/api/users");
-      teamUsers = data;
+      teamData = await A.GitHub.listCollaborators();
       if (E.state.section !== "team") return;
       drawTeam();
     } catch (error) {
-      if (E.state.section === "team") {
-        A.$("#editor").innerHTML =
-          '<section class="panel"><p class="empty-note">' +
-          esc(error.message) +
-          '</p><div class="modal-actions"><button class="btn btn--soft" type="button" data-action="team-refresh">Try again</button></div></section>';
-      }
+      teamData = {
+        collaborators: E.state.user ? [E.state.user] : [],
+        invitations: [],
+        error: error.message
+      };
+      if (E.state.section === "team") drawTeam();
     }
   }
 
   function drawTeam() {
-    if (!teamUsers) return;
     const root = A.$("#editor");
     if (!root) return;
     const current = E.state.user;
     const isOwner = current && current.role === "owner";
-    const max = teamUsers.maxUsers || 3;
-    const users = teamUsers.users || [];
+    const collaborators = (teamData && teamData.collaborators) || [];
+    const invitations = (teamData && teamData.invitations) || [];
+    const people = collaborators.length ? collaborators : current ? [current] : [];
+    const count = collaborators.length + invitations.length;
+    const limited = Boolean(teamData && teamData.limited);
+    const max = 3;
 
-    const cards = users
-      .map((user) => {
-        const isSelf = user.id === current.id;
-        const canName = isOwner || isSelf;
-        const canRemove = isOwner && !isSelf && user.role !== "owner";
+    const cards = people
+      .map((person) => {
+        const login = person.login || "";
+        const isSelf =
+          current &&
+          login.toLowerCase() === String(current.login || "").toLowerCase();
+        const role =
+          login.toLowerCase() === A.GitHub.owner.toLowerCase() ? "Owner" : "Editor";
+        const name = person.name || login;
+        const avatar = person.avatar_url
+          ? '<img src="' + esc(person.avatar_url) + '" alt="">'
+          : esc(initials(name));
         return (
           '<article class="team-card"><div class="team-card__top"><span class="avatar">' +
-          esc(initials(user.name)) +
+          avatar +
           '</span><div><h3>' +
-          esc(user.name) +
+          esc(name) +
           (isSelf ? ' <span class="muted">(you)</span>' : "") +
           "</h3><p>@" +
-          esc(user.username) +
-          " · joined " +
-          esc(formatDate(user.createdAt)) +
+          esc(login) +
           '</p></div></div><div><span class="badge ' +
-          (user.role === "owner" ? "badge--owner" : "") +
+          (role === "Owner" ? "badge--owner" : "") +
           '">' +
-          esc(user.role === "owner" ? "Owner" : "Editor") +
-          "</span></div><p>Last signed in " +
-          esc(formatDate(user.lastLoginAt)) +
-          '</p><div class="team-card__actions">' +
-          (canName
-            ? '<button class="btn btn--ghost" type="button" data-action="team-name" data-user-id="' +
-              esc(user.id) +
-              '">Change name</button>'
-            : "") +
-          (isSelf || isOwner
-            ? '<button class="btn btn--ghost" type="button" data-action="team-password" data-user-id="' +
-              esc(user.id) +
-              '">' +
-              (isSelf ? "Change password" : "Reset password") +
-              "</button>"
-            : "") +
-          (canRemove
-            ? '<button class="btn btn--danger" type="button" data-action="team-remove" data-user-id="' +
-              esc(user.id) +
-              '">Remove</button>'
-            : "") +
-          "</div></article>"
+          role +
+          '</span></div><div class="team-card__actions"><a class="btn btn--ghost" href="' +
+          esc(person.html_url || "https://github.com/" + login) +
+          '" target="_blank" rel="noopener">GitHub profile</a></div></article>'
         );
       })
       .join("");
 
-    const openSeats = Math.max(0, max - users.length);
-    const studioLink = String(window.location.origin || "") + "/admin";
-    const shareNote =
-      isOwner && openSeats > 0
-        ? "They will be able to edit every part of the guide. You can also share <strong>" +
-          esc(studioLink) +
-          "</strong> and let the next person claim an open seat" +
-          (teamUsers.registrationCodeRequired ? " with the studio code." : ".")
-        : "They will be able to edit every part of the guide. The owner stays the only person who can manage accounts.";
+    const pending = invitations.length
+      ? '<div class="add-person"><h3>Pending invitations</h3><p>These people have been invited but haven’t accepted yet.</p><ul class="team-pending">' +
+        invitations
+          .map((invite) => {
+            const login = invite.invitee
+              ? invite.invitee.login
+              : invite.login || "Someone";
+            const url = invite.invitee
+              ? invite.invitee.html_url
+              : "https://github.com/" + login;
+            return (
+              '<li><a href="' +
+              esc(url) +
+              '" target="_blank" rel="noopener">@' +
+              esc(login) +
+              "</a> · waiting to accept</li>"
+            );
+          })
+          .join("") +
+        "</ul></div>"
+      : "";
 
-    const addForm =
-      isOwner && users.length < max
-        ? '<div class="add-person"><h3>Add an editor</h3><p>' +
-          shareNote +
-          '</p><form id="add-person-form"><label class="field"><span>Name</span><input type="text" name="name" required minlength="2" maxlength="60" placeholder="e.g. Anna Meier"></label><label class="field"><span>Username</span><input type="text" name="username" required pattern="[a-z0-9][a-z0-9._\\-]{2,31}" placeholder="anna"></label><label class="field"><span>Temporary password</span><input type="password" name="password" required minlength="10" autocomplete="new-password" placeholder="At least 10 characters"></label><button class="btn btn--primary" type="submit">Add person</button></form></div>'
-        : isOwner
-        ? '<p class="empty-note">All three accounts are in use. Remove an editor before adding someone else.</p>'
-        : '<p class="empty-note">' +
-          esc(
-            openSeats > 0
-              ? "There are " +
-                  openSeats +
-                  " open seat" +
-                  (openSeats === 1 ? "" : "s") +
-                  ". The next person to open the studio can create an account."
-              : "All three seats are in use. You can change your own name and password here."
-          ) +
-          "</p>";
+    const ownerPanel = isOwner
+      ? '<div class="add-person"><h3>Add an editor</h3><p>Invite up to two people as collaborators with <strong>Write</strong> access. Each person connects their own GitHub account in the editor. GitHub controls the actual permissions.</p><a class="btn btn--primary" href="' +
+        esc(A.GitHub.links.access) +
+        '" target="_blank" rel="noopener">Manage access on GitHub</a></div>'
+      : '<p class="empty-note">Only the repository owner can add or remove editors. Ask Max if you need access.</p>';
+
+    const note = teamData && teamData.error
+      ? '<p class="empty-note">GitHub didn’t return the full collaborator list: ' +
+        esc(teamData.error) +
+        "</p>"
+      : limited
+      ? '<p class="empty-note">This token can edit the guide but can’t read the full People list. The owner can grant <strong>Administration: read</strong> on a fine-grained token, or use a classic token.</p>'
+      : "";
+
+    const seatCopy = limited
+      ? "GitHub still controls access to the repository. Everyone who can write shares the same content and the same Git history."
+      : count +
+        " of " +
+        max +
+        " seats are in use. Everyone shares the same content and the same Git history; each person connects their own GitHub account.";
 
     root.innerHTML =
       '<section class="panel"><div class="panel__head"><div><h2>Three people, one guide</h2><p>' +
-      users.length +
-      " of " +
-      max +
-      " seats are in use. Everyone shares the same content and the same save history; each person signs in with their own password." +
-      (openSeats > 0 && !isOwner
-        ? " The next person can claim a seat from the sign-in page."
-        : "") +
+      seatCopy +
       '</p></div><button class="btn btn--ghost btn--small" type="button" data-action="team-refresh"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg> Refresh</button></div><div class="team-grid">' +
       cards +
       "</div>" +
-      addForm +
+      pending +
+      ownerPanel +
+      note +
       "</section>";
-
-    const form = A.$("#add-person-form");
-    if (form) {
-      form.addEventListener("submit", async (event) => {
-        event.preventDefault();
-        const submit = A.$("button[type=submit]", form);
-        const data = new FormData(form);
-        submit.disabled = true;
-        submit.textContent = "Adding…";
-        try {
-          await A.api("/api/users", {
-            method: "POST",
-            body: {
-              name: String(data.get("name") || "").trim(),
-              username: String(data.get("username") || "").trim(),
-              password: String(data.get("password") || "")
-            }
-          });
-          teamUsers = null;
-          A.toast("Editor added. Share the username and temporary password with them.");
-          loadTeam();
-        } catch (error) {
-          submit.disabled = false;
-          submit.textContent = "Add person";
-          A.toast(error.message, true);
-        }
-      });
-    }
-  }
-
-  function openNameModal(user) {
-    A.openModal({
-      title: "Change name",
-      body:
-        '<form id="team-name-form"><label class="field"><span>Name</span><input type="text" name="name" required minlength="2" maxlength="60" value="' +
-        esc(user.name) +
-        '"></label><p class="hint" style="margin-top:8px">This name appears beside saves in the history.</p></form>',
-      footer:
-        '<button class="btn btn--ghost" type="button" data-modal-close>Cancel</button><button class="btn btn--primary" type="submit" form="team-name-form" data-team-save>Save name</button>',
-      onMount: (body) => {
-        const form = A.$("#team-name-form", body);
-        form.addEventListener("submit", async (event) => {
-          event.preventDefault();
-          const button = A.$("[data-team-save]");
-          button.disabled = true;
-          button.textContent = "Saving…";
-          try {
-            const result = await A.api("/api/users/" + encodeURIComponent(user.id), {
-              method: "PATCH",
-              body: { name: form.elements.name.value.trim() }
-            });
-            if (user.id === E.state.user.id) {
-              E.state.user = result.user;
-              window.dispatchEvent(new CustomEvent("alpenglow:user-changed", { detail: result.user }));
-            }
-            A.closeModal();
-            A.toast("Name updated.");
-            teamUsers = null;
-            loadTeam();
-          } catch (error) {
-            button.disabled = false;
-            button.textContent = "Save name";
-            A.toast(error.message, true);
-          }
-        });
-      }
-    });
-  }
-
-  function openPasswordModal() {
-    const user = E.state.user;
-    if (!user) return;
-    A.openModal({
-      title: "Change my password",
-      body:
-        '<form id="own-password-form"><div class="modal-form"><label class="field"><span>Current password</span><input type="password" name="current" required autocomplete="current-password"></label><label class="field"><span>New password</span><input type="password" name="password" required minlength="10" autocomplete="new-password"></label><label class="field"><span>Confirm new password</span><input type="password" name="confirm" required minlength="10" autocomplete="new-password"></label></div></form>',
-      footer:
-        '<button class="btn btn--ghost" type="button" data-modal-close>Cancel</button><button class="btn btn--primary" type="submit" form="own-password-form" data-password-save>Update password</button>',
-      onMount: (body) => {
-        const form = A.$("#own-password-form", body);
-        form.addEventListener("submit", async (event) => {
-          event.preventDefault();
-          const button = A.$("[data-password-save]");
-          if (form.elements.password.value !== form.elements.confirm.value) {
-            A.toast("The two new passwords don’t match.", true);
-            return;
-          }
-          button.disabled = true;
-          button.textContent = "Updating…";
-          try {
-            const result = await A.api("/api/password", {
-              method: "POST",
-              body: {
-                currentPassword: form.elements.current.value,
-                newPassword: form.elements.password.value
-              }
-            });
-            E.state.user = result.user;
-            window.dispatchEvent(new CustomEvent("alpenglow:user-changed", { detail: result.user }));
-            A.closeModal();
-            A.toast("Password changed.");
-          } catch (error) {
-            button.disabled = false;
-            button.textContent = "Update password";
-            A.toast(error.message, true);
-          }
-        });
-      }
-    });
-  }
-  V.openPasswordModal = openPasswordModal;
-
-  function openResetPassword(user) {
-    A.openModal({
-      title: "Reset " + user.name + "’s password",
-      body:
-        '<p class="modal-copy">Give them this temporary password, then ask them to change it after signing in.</p><form id="reset-password-form"><div class="modal-form"><label class="field"><span>New password</span><input type="password" name="password" required minlength="10" autocomplete="new-password"></label><label class="field"><span>Confirm new password</span><input type="password" name="confirm" required minlength="10" autocomplete="new-password"></label></div></form>',
-      footer:
-        '<button class="btn btn--ghost" type="button" data-modal-close>Cancel</button><button class="btn btn--primary" type="submit" form="reset-password-form" data-reset-save>Reset password</button>',
-      onMount: (body) => {
-        const form = A.$("#reset-password-form", body);
-        form.addEventListener("submit", async (event) => {
-          event.preventDefault();
-          const button = A.$("[data-reset-save]");
-          if (form.elements.password.value !== form.elements.confirm.value) {
-            A.toast("The two passwords don’t match.", true);
-            return;
-          }
-          button.disabled = true;
-          button.textContent = "Resetting…";
-          try {
-            await A.api("/api/users/" + encodeURIComponent(user.id), {
-              method: "PATCH",
-              body: { password: form.elements.password.value }
-            });
-            A.closeModal();
-            A.toast("Password reset. They will need the new one next time.");
-          } catch (error) {
-            button.disabled = false;
-            button.textContent = "Reset password";
-            A.toast(error.message, true);
-          }
-        });
-      }
-    });
-  }
-
-  async function removeUser(user) {
-    const ok = await A.confirmDialog({
-      title: "Remove " + user.name + "?",
-      message: "They will lose access to the studio immediately. Their past saves stay in the history.",
-      confirmLabel: "Remove editor"
-    });
-    if (!ok) return;
-    try {
-      await A.api("/api/users/" + encodeURIComponent(user.id), { method: "DELETE" });
-      A.toast("Editor removed.");
-      teamUsers = null;
-      loadTeam();
-    } catch (error) {
-      A.toast(error.message, true);
-    }
   }
 
   /* ------------------------------------------------------------------ history */
@@ -1495,8 +1332,7 @@
 
   async function loadHistory() {
     try {
-      const data = await A.api("/api/revisions");
-      historyEntries = data.revisions || [];
+      historyEntries = await A.GitHub.listCommits(30);
       if (E.state.section !== "history") return;
       drawHistory();
     } catch (error) {
@@ -1515,16 +1351,24 @@
     const entries = historyEntries || [];
     const cards = entries.length
       ? entries
-          .map(
-            (entry) =>
-              '<article class="revision-card"><div class="revision-card__meta"><h3>Version ' +
-              esc(entry.version) +
+          .map((entry) => {
+            const label = entry.version ? "Version " + entry.version : "Save";
+            const date = entry.savedAt ? new Date(entry.savedAt) : null;
+            const time =
+              date && !Number.isNaN(date.getTime())
+                ? date.toLocaleTimeString("en-GB", {
+                    hour: "2-digit",
+                    minute: "2-digit"
+                  })
+                : "";
+            return (
+              '<article class="revision-card"><div class="revision-card__meta"><h3>' +
+              esc(label) +
               ' <span class="badge">' +
               esc(formatDate(entry.savedAt)) +
               '</span></h3><p>Saved by ' +
               esc(entry.savedBy || "Someone") +
-              " · " +
-              esc(new Date(entry.savedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })) +
+              (time ? " · " + esc(time) : "") +
               "</p>" +
               (entry.note ? '<p class="note">“' + esc(entry.note) + "”</p>" : "") +
               '</div><div class="revision-card__actions"><button class="btn btn--ghost btn--small" type="button" data-action="history-view" data-revision="' +
@@ -1532,14 +1376,15 @@
               '">Preview</button><button class="btn btn--soft btn--small" type="button" data-action="history-restore" data-revision="' +
               esc(entry.id) +
               '" data-version="' +
-              esc(entry.version) +
+              esc(entry.version || "") +
               '">Restore</button></div></article>'
-          )
+            );
+          })
           .join("")
       : '<p class="empty-note">No saved versions yet. The first save will appear here.</p>';
 
     root.innerHTML =
-      '<section class="panel"><div class="panel__head"><div><h2>Every save, kept</h2><p>The studio keeps the last 60 versions. Restoring an old one creates a new version, so nothing is ever lost.</p></div><button class="btn btn--ghost btn--small" type="button" data-action="history-refresh"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg> Refresh</button></div><p class="hint" style="margin-bottom:14px">Current version: <strong>v' +
+      '<section class="panel"><div class="panel__head"><div><h2>Every save, kept</h2><p>History is Git history. Every save is a commit, and restoring an old one creates a new commit, so nothing is ever lost.</p></div><button class="btn btn--ghost btn--small" type="button" data-action="history-refresh"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg> Refresh</button></div><p class="hint" style="margin-bottom:14px">Current version: <strong>v' +
       esc(E.state.version) +
       "</strong></p><div class=\"revision-list\">" +
       cards +
@@ -1548,22 +1393,50 @@
 
   async function viewRevision(id) {
     try {
-      const data = await A.api("/api/revisions/" + encodeURIComponent(id));
+      const data = await A.GitHub.getContentAt(id);
+      const content = data.content;
+      const places =
+        content.explore && Array.isArray(content.explore.places)
+          ? content.explore.places.length
+          : 0;
+      const restaurants =
+        content.explore && Array.isArray(content.explore.places)
+          ? content.explore.places.filter((place) => place.category === "restaurants")
+              .length
+          : 0;
+      const reviews =
+        content.restaurants && Array.isArray(content.restaurants.reviews)
+          ? content.restaurants.reviews.length
+          : 0;
+
       A.openModal({
-        title: "Version " + data.revision.version,
-        body: '<pre class="revision-pre">' + esc(JSON.stringify(data.content, null, 2)) + "</pre>",
+        title: "Version " + (content.version || "—"),
+        body:
+          '<div class="revision-summary"><p><strong>Saved</strong> ' +
+          esc(formatDate(content.updatedAt)) +
+          '</p><p><strong>By</strong> ' +
+          esc(content.updatedBy || "Someone") +
+          '</p><p><strong>Places</strong> ' +
+          places +
+          " · <strong>Restaurants</strong> " +
+          restaurants +
+          " · <strong>Reviews</strong> " +
+          reviews +
+          '</p></div><details class="revision-details"><summary>View the raw content</summary><pre class="revision-pre">' +
+          esc(JSON.stringify(content, null, 2)) +
+          "</pre></details>",
         wide: true,
         footer:
           '<button class="btn btn--ghost" type="button" data-modal-close>Close</button><button class="btn btn--primary" type="button" data-restore-from-modal="' +
           esc(id) +
           '" data-version="' +
-          esc(data.revision.version) +
+          esc(content.version || "") +
           '">Restore this version</button>',
         onMount: (_body, foot) => {
           const restore = A.$("[data-restore-from-modal]", foot);
           restore.addEventListener("click", () => {
             A.closeModal();
-            restoreRevision(id, data.revision.version);
+            restoreRevision(id, content.version || "");
           });
         }
       });
@@ -1575,22 +1448,34 @@
   async function restoreRevision(id, version) {
     const ok = await A.confirmDialog({
       title: "Restore version " + version + "?",
-      message: "This replaces the current content with version " + version + ". It will be saved as a brand-new version, so the current version stays in the history.",
+      message:
+        "This replaces the current content with version " +
+        version +
+        ". It will be saved as a brand-new commit, so the current version stays in the history.",
       confirmLabel: "Restore this version",
       danger: false
     });
     if (!ok) return;
+
     try {
-      const result = await A.api("/api/revisions/" + encodeURIComponent(id) + "/restore", {
-        method: "POST",
-        body: {}
-      });
-      E.applyContent(result.content);
-      if (E.notifyEmbedded) E.notifyEmbedded(result.content);
-      A.toast("Version restored and saved as v" + result.content.version + ".");
+      const data = await A.GitHub.getContentAt(id);
+      const restored = clone(data.content);
+      const next = clone(restored);
+      next.version =
+        Math.max(Number(E.state.version) || 1, Number(restored.version) || 1) + 1;
+      next.updatedAt = new Date().toISOString();
+      next.updatedBy = E.state.user
+        ? E.state.user.name || E.state.user.login
+        : "Editor";
+      const result = await E.savePrepared(
+        next,
+        "Restore v" + (restored.version || version || "")
+      );
+      if (!result) return;
       E.rerender(false);
+      A.toast("Version restored and saved as v" + result.content.version + ".");
     } catch (error) {
-      A.toast(error.message, true);
+      /* savePrepared already explained the problem. */
     }
   }
 
@@ -1866,25 +1751,8 @@
       return true;
     }
     if (action === "team-refresh") {
-      teamUsers = null;
+      teamData = null;
       loadTeam();
-      return true;
-    }
-    if (action === "team-name") {
-      const user = (teamUsers.users || []).find((entry) => entry.id === button.dataset.userId);
-      if (user) openNameModal(user);
-      return true;
-    }
-    if (action === "team-password") {
-      const user = (teamUsers.users || []).find((entry) => entry.id === button.dataset.userId);
-      if (!user) return true;
-      if (user.id === E.state.user.id) openPasswordModal();
-      else openResetPassword(user);
-      return true;
-    }
-    if (action === "team-remove") {
-      const user = (teamUsers.users || []).find((entry) => entry.id === button.dataset.userId);
-      if (user) removeUser(user);
       return true;
     }
     if (action === "history-refresh") {

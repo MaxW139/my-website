@@ -2,12 +2,11 @@
 node_modules/
 CAS/
 
-# Private runtime data — never commit
+# Legacy runtime data from the retired Ruby editor — never commit
 data/users.json
 data/.session-secret
 data/backups/
 data/revisions/
-assets/uploads/
 
 # Logs
 *.log

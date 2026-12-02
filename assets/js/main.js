@@ -1,5 +1,5 @@
 /* Alpenglow — interactions. Content comes from assets/js/content.js (generated
-   from data/content.json by the editor server) and is rendered by render.js. */
+   from data/content.json by the GitHub editor) and is rendered by render.js. */
 (() => {
   "use strict";
 
@@ -55,6 +55,7 @@
   const editFrame = $("#editor-frame");
   let editFocus = null;
   let editTimer;
+  let editorContentVersion = 0;
 
   const drawer = $("#trip-drawer");
   const drawerOverlay = $("#drawer-overlay");
@@ -173,7 +174,7 @@
     closeMenu(false);
     editFocus = trigger || document.activeElement;
     if (editFrame.getAttribute("src") === "about:blank") {
-      editFrame.src = "/admin?embed=1";
+      editFrame.src = "admin.html?embed=1";
     }
     clearTimeout(editTimer);
     editOverlay.hidden = false;
@@ -212,6 +213,7 @@
 
   function applyEditorContent(nextContent) {
     if (!nextContent || !window.AlpenglowRender) return;
+    editorContentVersion = Number(nextContent.version) || 0;
     window.AlpenglowRender.apply(nextContent);
     document.dispatchEvent(new CustomEvent("alpenglow:content", { detail: nextContent }));
   }
@@ -926,6 +928,29 @@
 
   document.addEventListener("alpenglow:content", refresh);
 
+  /* GitHub Pages can cache the generated content.js for a few minutes.
+     Ask for the source JSON once and render it if it is newer. */
+  function refreshPublishedContent() {
+    if (new URLSearchParams(window.location.search).get("preview") === "1") return;
+    fetch("data/content.json?ts=" + Date.now(), { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (!data || !window.AlpenglowRender) return;
+        if (editOverlay && !editOverlay.hidden) return;
+        const currentVersion = Number(
+          (window.ALPENGLOW_CONTENT && window.ALPENGLOW_CONTENT.version) || 0
+        );
+        const nextVersion = Number(data.version) || 0;
+        if (nextVersion <= currentVersion) return;
+        if (editorContentVersion && nextVersion <= editorContentVersion) return;
+        window.AlpenglowRender.apply(data);
+        document.dispatchEvent(new CustomEvent("alpenglow:content", { detail: data }));
+      })
+      .catch(() => {
+        /* The generated content.js is still a perfectly good fallback. */
+      });
+  }
+
   /* -------------------------------------------------------------- start up */
 
   hydrate();
@@ -933,4 +958,5 @@
   drawer.inert = true;
   refresh();
   onScroll();
+  refreshPublishedContent();
 })();

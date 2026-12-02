@@ -10,11 +10,14 @@
     content: null,
     saved: null,
     version: 1,
+    commitSha: "",
     user: null,
     section: "site",
     saving: false,
     dirty: false,
     listSchemas: new Map(),
+    pendingUploads: new Map(),
+    imagePreviews: new Map(),
     previewOn: !window.matchMedia("(max-width: 1180px)").matches,
     previewTimer: null,
     initialized: false
@@ -340,9 +343,14 @@
 
   /* ------------------------------------------------------------------ images */
 
+  function previewSrc(value) {
+    if (!value) return "";
+    return state.imagePreviews.get(value) || A.imageSrc(value);
+  }
+
   function imageField(field, value, path) {
     const key = pathKey(path);
-    const source = value ? A.imageSrc(value) : "";
+    const source = value ? previewSrc(value) : "";
     const preview = source
       ? '<img src="' + esc(source) + '" alt="">'
       : '<span class="image-empty">No image</span>';
@@ -386,13 +394,25 @@
       const preview = $("[data-image-preview]", wrapper);
       if (!preview) return;
       if (value) {
-        preview.innerHTML = '<img src="' + esc(A.imageSrc(value)) + '" alt="">';
+        preview.innerHTML = '<img src="' + esc(previewSrc(value)) + '" alt="">';
       } else {
         preview.innerHTML = '<span class="image-empty">No image</span>';
       }
     });
   }
   E.updateImageField = updateImageField;
+
+  function refreshImagePreviews() {
+    $$("[data-image-field]").forEach((wrapper) => {
+      const input = $("[data-image-input]", wrapper);
+      const preview = $("[data-image-preview]", wrapper);
+      if (!input || !preview) return;
+      const value = input.value;
+      preview.innerHTML = value
+        ? '<img src="' + esc(previewSrc(value)) + '" alt="">'
+        : '<span class="image-empty">No image</span>';
+    });
+  }
 
   function applyImage(path, value) {
     setAt(state.content, path, value);
@@ -401,10 +421,44 @@
   }
   E.applyImage = applyImage;
 
+  function addPendingUpload(upload) {
+    if (!upload || !upload.path) return;
+    state.pendingUploads.set(upload.path, upload);
+    if (upload.objectUrl) state.imagePreviews.set(upload.path, upload.objectUrl);
+  }
+  E.addPendingUpload = addPendingUpload;
+
+  function collectPendingUploads(content) {
+    const used = new Set();
+    const walk = (value) => {
+      if (typeof value === "string") {
+        if (state.pendingUploads.has(value)) used.add(value);
+        return;
+      }
+      if (Array.isArray(value)) {
+        value.forEach(walk);
+        return;
+      }
+      if (value && typeof value === "object") {
+        Object.keys(value).forEach((key) => walk(value[key]));
+      }
+    };
+    walk(content);
+    return Array.from(used).map((path) => state.pendingUploads.get(path));
+  }
+
+  function clearPendingUploads() {
+    state.imagePreviews.forEach((url) => {
+      if (url && url.indexOf("blob:") === 0) URL.revokeObjectURL(url);
+    });
+    state.pendingUploads.clear();
+    state.imagePreviews.clear();
+  }
+  E.clearPendingUploads = clearPendingUploads;
+
   function openImagePicker(path) {
-    A.api("/api/images")
-      .then((data) => {
-        const images = (data && data.images) || [];
+    A.GitHub.listImages()
+      .then((images) => {
         const grid = images.length
           ? '<div class="image-picker-grid">' +
             images
@@ -422,12 +476,12 @@
               )
               .join("") +
             "</div>"
-          : '<p class="empty-note">No images yet. Upload the first one below.</p>';
+          : '<p class="empty-note">No photos found in the repository yet. Upload the first one below.</p>';
 
         const body =
-          '<div class="upload-row"><div><strong>Add a new photo</strong><p>JPG, PNG, WebP or GIF up to 10 MB. It will be saved to the site’s uploads folder.</p></div>' +
-          '<button class="btn btn--primary btn--small" type="button" data-upload-image><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> Upload photo</button>' +
-          '<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-upload-input hidden></div>' +
+          '<div class="upload-row"><div><strong>Add a new photo</strong><p>JPG, PNG or WebP up to 20 MB. Alpenglow resizes it to 1800px and saves it to the guide when you save.</p></div>' +
+          '<button class="btn btn--primary btn--small" type="button" data-upload-image><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> Choose a photo</button>' +
+          '<input type="file" accept="image/jpeg,image/png,image/webp" data-upload-input hidden></div>' +
           grid +
           '<p class="hint" style="margin-top:14px">Photos from Wikimedia Commons should keep their credit in the footer.</p>';
 
@@ -453,15 +507,16 @@
               const file = fileInput.files && fileInput.files[0];
               if (!file) return;
               uploadButton.disabled = true;
-              uploadButton.textContent = "Uploading…";
+              uploadButton.textContent = "Preparing…";
               try {
-                const uploaded = await A.uploadImage(file);
-                applyImage(path, uploaded.path);
+                const upload = await A.GitHub.prepareImage(file);
+                addPendingUpload(upload);
+                applyImage(path, upload.path);
                 A.closeModal();
-                A.toast("Photo uploaded and selected.");
+                A.toast("Photo ready. Save to publish it with the guide.");
               } catch (error) {
                 uploadButton.disabled = false;
-                uploadButton.textContent = "Upload photo";
+                uploadButton.textContent = "Choose a photo";
                 A.toast(error.message, true);
               }
             });
@@ -522,13 +577,50 @@
   E.notifyEmbedded = notifyEmbedded;
 
   async function loadFromServer() {
-    const data = await A.api("/api/content");
+    const data = await A.GitHub.getContent();
+    state.commitSha = data.commitSha;
     applyContent(data.content);
     notifyEmbedded(data.content);
     renderCurrentSection();
     return data.content;
   }
   E.loadFromServer = loadFromServer;
+
+  async function savePrepared(content, note) {
+    if (state.saving || !content) return null;
+
+    state.saving = true;
+    refreshSaveState();
+    try {
+      const result = await A.GitHub.saveContent({
+        content,
+        note,
+        baseCommitSha: state.commitSha,
+        user: state.user,
+        uploads: collectPendingUploads(content)
+      });
+
+      state.content = result.content;
+      state.saved = clone(result.content);
+      state.version = Number(result.content.version) || state.version;
+      state.commitSha = result.commitSha;
+      clearPendingUploads();
+      refreshImagePreviews();
+      refreshSaveState();
+      notifyEmbedded(result.content);
+      schedulePreview();
+      if (A.Views && A.Views.afterSave) A.Views.afterSave();
+      return result;
+    } catch (error) {
+      if (error.status === 409) showConflict(error.message);
+      else A.toast(error.message, true);
+      throw error;
+    } finally {
+      state.saving = false;
+      refreshSaveState();
+    }
+  }
+  E.savePrepared = savePrepared;
 
   async function saveContent() {
     if (state.saving || !state.content) return;
@@ -537,30 +629,19 @@
       return;
     }
 
-    state.saving = true;
-    refreshSaveState();
     const noteInput = $("#save-note");
     const note = noteInput ? noteInput.value.trim() : "";
+    const next = clone(state.content);
+    next.version = (Number(state.version) || 1) + 1;
+    next.updatedAt = new Date().toISOString();
+    next.updatedBy = state.user ? state.user.name || state.user.login : "Editor";
 
     try {
-      const result = await A.api("/api/content", {
-        method: "PUT",
-        body: { content: state.content, baseVersion: state.version, note }
-      });
-      state.content = result.content;
-      state.saved = clone(result.content);
-      state.version = Number(result.content.version) || state.version + 1;
+      await savePrepared(next, note);
       if (noteInput) noteInput.value = "";
-      notifyEmbedded(result.content);
-      A.toast("Saved. The public guide is up to date.");
-      schedulePreview();
-      if (A.Views && A.Views.afterSave) A.Views.afterSave();
+      A.toast("Saved to GitHub. The public guide updates in about a minute.");
     } catch (error) {
-      if (error.status === 409) showConflict(error.message);
-      else A.toast(error.message, true);
-    } finally {
-      state.saving = false;
-      refreshSaveState();
+      /* savePrepared already explained the problem. */
     }
   }
   E.saveContent = saveContent;
@@ -583,7 +664,7 @@
       title: "Someone saved before you",
       body:
         '<p class="modal-copy">' +
-        esc(message || "A newer version of the guide exists on the server.") +
+        esc(message || "A newer version of the guide exists on GitHub.") +
         "</p><p class=\"modal-copy\" style=\"margin-top:10px\">Your edits are still in this tab. Download a copy before reloading if you want to compare them.</p>",
       footer:
         '<button class="btn btn--ghost" type="button" data-download-draft>Download my draft</button>' +
@@ -750,7 +831,7 @@
       const preview = wrapper ? $("[data-image-preview]", wrapper) : null;
       if (preview) {
         preview.innerHTML = value
-          ? '<img src="' + esc(A.imageSrc(value)) + '" alt="">'
+          ? '<img src="' + esc(previewSrc(value)) + '" alt="">'
           : '<span class="image-empty">No image</span>';
       }
     }
@@ -897,8 +978,10 @@
     });
   };
 
-  E.start = function start(content, user) {
+  E.start = function start(content, user, meta) {
     state.user = user;
+    state.commitSha = (meta && meta.commitSha) || "";
+    clearPendingUploads();
     applyContent(content);
     const requested = window.location.hash.replace(/^#/, "");
     navigate(requested || "site");

@@ -1,6 +1,6 @@
 /* Alpenglow — renders the shared content model into the public page.
-   The server regenerates content.js after every save, so this file also
-   doubles as the no-build static fallback for file:// previews. */
+   The GitHub-backed editor regenerates content.js after every save, so this
+   file also doubles as the no-build static fallback for file:// previews. */
 (() => {
   "use strict";
 

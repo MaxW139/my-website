@@ -583,6 +583,37 @@ svg.icon {
   background: rgba(255, 255, 255, 0.12);
 }
 
+.nav__edit {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  color: inherit;
+  font-size: 10px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  transition: background 0.3s, border-color 0.3s;
+}
+
+.nav__edit .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.nav__edit:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.nav.scrolled .nav__edit {
+  border-color: var(--line-strong);
+}
+
+.nav.scrolled .nav__edit:hover {
+  background: rgba(24, 35, 28, 0.06);
+}
+
 .nav__cta {
   background: var(--cream);
   color: var(--ink);
@@ -694,6 +725,22 @@ svg.icon {
   flex-direction: column;
   gap: 24px;
   padding-top: 34px;
+}
+
+.mobile-menu__edit {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  color: var(--red);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.mobile-menu__edit .icon {
+  width: 15px;
+  height: 15px;
 }
 
 .mobile-menu__foot p {
@@ -2972,6 +3019,52 @@ body.menu-open {
 .toast.show {
   opacity: 1;
   transform: translate(-50%, 0);
+}
+
+/* Editor overlay — the studio opens over the guide, on the same site. */
+
+.editor-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  padding: clamp(0px, 2vw, 26px);
+  background: rgba(11, 20, 15, 0.58);
+  backdrop-filter: blur(9px);
+  opacity: 0;
+  transition: opacity 0.24s var(--ease);
+}
+
+.editor-overlay[hidden] {
+  display: none;
+}
+
+.editor-overlay.is-open {
+  opacity: 1;
+}
+
+.editor-overlay__frame {
+  width: min(1480px, 100%);
+  height: 100%;
+  border: 0;
+  border-radius: 22px;
+  background: var(--paper);
+  box-shadow: 0 34px 90px rgba(7, 16, 11, 0.42);
+}
+
+@media (max-width: 760px) {
+  .nav__edit {
+    display: none;
+  }
+
+  .editor-overlay {
+    padding: 0;
+  }
+
+  .editor-overlay__frame {
+    border-radius: 0;
+  }
 }
 
 .js .reveal {

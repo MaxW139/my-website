@@ -253,12 +253,39 @@ svg.icon {
 }
 
 .auth__card {
+  position: relative;
   width: min(100%, 460px);
   padding: clamp(28px, 4vw, 44px);
   border: 1px solid var(--line);
   border-radius: 24px;
   background: var(--card);
   box-shadow: var(--shadow);
+}
+
+.auth__close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: none;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--muted);
+  transition: border-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.auth__close .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.auth__close:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
 }
 
 .auth__brand {
@@ -356,6 +383,24 @@ svg.icon {
   text-underline-offset: 3px;
 }
 
+/* Embedded editor: opened over the public guide from the site itself. */
+
+html.is-embedded .auth {
+  grid-template-columns: 1fr;
+}
+
+html.is-embedded .auth__art {
+  display: none;
+}
+
+html.is-embedded .auth__panel {
+  padding: clamp(18px, 4vw, 48px);
+}
+
+html.is-embedded .auth__close {
+  display: grid;
+}
+
 /* ------------------------------------------------------------------ app */
 
 .app {
@@ -439,6 +484,18 @@ svg.icon {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+.topbar__actions .embed-exit {
+  display: none;
+}
+
+html.is-embedded .topbar__actions .embed-exit {
+  display: inline-flex;
+}
+
+html.is-embedded .topbar__view-site {
+  display: none;
 }
 
 .topbar__user {

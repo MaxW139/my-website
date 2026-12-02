@@ -44,6 +44,7 @@
     <symbol id="i-chocolate" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16M8 8h.01M16 16h.01"/></symbol>
     <symbol id="i-watch" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 9v3l2 2M9 3h6M9 21h6"/></symbol>
     <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="m14 6 4 4"/></symbol>
   </svg>
 
   <header class="nav" id="nav">
@@ -59,6 +60,10 @@
         <a href="#seasons">When to go</a>
       </nav>
       <div class="nav__actions">
+        <a class="nav__edit" href="/admin" data-open-editor aria-label="Edit this guide">
+          <svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg>
+          <span>Edit</span>
+        </a>
         <button class="nav__saved" id="open-trip" aria-haspopup="dialog" aria-controls="trip-drawer">
           <svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>
           <span class="nav__saved-label" data-cms="ui.savedLabel">My list</span>
@@ -90,6 +95,10 @@
     </nav>
     <div class="container mobile-menu__foot">
       <button class="btn btn--primary" data-open-trip><span data-cms="ui.openList">Open my list</span> <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+      <a class="mobile-menu__edit" href="/admin" data-open-editor>
+        <svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg>
+        Edit this guide
+      </a>
       <p data-cms-html="ui.mobileNoteHtml">46.0207° N · 7.7491° E<br>Made with care, in the Alps.</p>
     </div>
   </div>
@@ -602,7 +611,7 @@
       <div class="footer__bottom">
         <p data-cms="footer.copyright">© 2026 Alpenglow. A demo travel guide to Switzerland.</p>
         <p class="footer__made"><span data-cms="footer.madeWith">Made with care, in the Alps</span> <span aria-hidden="true">✳</span></p>
-        <a class="footer__edit" href="/admin" data-cms="footer.editorLogin">Editor login</a>
+        <a class="footer__edit" href="/admin" data-open-editor data-cms="footer.editorLogin">Editor login</a>
       </div>
     </div>
   </footer>
@@ -655,6 +664,10 @@
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="editor-overlay" id="editor-overlay" role="dialog" aria-modal="true" aria-label="Edit this guide" hidden aria-hidden="true">
+    <iframe class="editor-overlay__frame" id="editor-frame" title="Alpenglow editor" src="about:blank"></iframe>
+  </div>
 
   <script src="assets/js/content.js" defer></script>
   <script src="assets/js/render.js" defer></script>

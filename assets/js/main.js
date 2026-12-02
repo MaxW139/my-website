@@ -51,6 +51,11 @@
   const menuToggle = $("#menu-toggle");
   const menuClose = $("#menu-close");
 
+  const editOverlay = $("#editor-overlay");
+  const editFrame = $("#editor-frame");
+  let editFocus = null;
+  let editTimer;
+
   const drawer = $("#trip-drawer");
   const drawerOverlay = $("#drawer-overlay");
   const drawerClose = $("#drawer-close");
@@ -152,13 +157,79 @@
     toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
   }
 
+  /* ------------------------------------------------------------- edit overlay */
+
+  function setBackgroundInert(inert) {
+    if (!editOverlay) return;
+    [...document.body.children].forEach((element) => {
+      if (element === editOverlay) return;
+      if (["SCRIPT", "STYLE", "LINK"].includes(element.tagName)) return;
+      element.inert = inert;
+    });
+  }
+
+  function openEditor(trigger) {
+    if (!editOverlay || !editFrame) return;
+    closeMenu(false);
+    editFocus = trigger || document.activeElement;
+    if (editFrame.getAttribute("src") === "about:blank") {
+      editFrame.src = "/admin?embed=1";
+    }
+    clearTimeout(editTimer);
+    editOverlay.hidden = false;
+    editOverlay.setAttribute("aria-hidden", "false");
+    setBackgroundInert(true);
+    requestAnimationFrame(() => editOverlay.classList.add("is-open"));
+    updateScrollLock();
+    setTimeout(() => editFrame.focus(), 120);
+  }
+
+  function closeEditor() {
+    if (!editOverlay || editOverlay.hidden) return;
+    editOverlay.classList.remove("is-open");
+    clearTimeout(editTimer);
+    editTimer = setTimeout(() => {
+      if (editOverlay.classList.contains("is-open")) return;
+      editOverlay.hidden = true;
+      editOverlay.setAttribute("aria-hidden", "true");
+      setBackgroundInert(false);
+      updateScrollLock();
+      const candidates = [editFocus, $(".nav__edit"), menuToggle];
+      for (const element of candidates) {
+        if (
+          !element ||
+          !element.isConnected ||
+          typeof element.focus !== "function" ||
+          !element.getClientRects().length
+        ) {
+          continue;
+        }
+        element.focus();
+        if (document.activeElement === element) break;
+      }
+    }, 240);
+  }
+
+  function applyEditorContent(nextContent) {
+    if (!nextContent || !window.AlpenglowRender) return;
+    window.AlpenglowRender.apply(nextContent);
+    document.dispatchEvent(new CustomEvent("alpenglow:content", { detail: nextContent }));
+  }
+
+  window.addEventListener("message", (event) => {
+    if (event.origin !== window.location.origin || !event.data) return;
+    if (event.data.type === "alpenglow:close-editor") closeEditor();
+    if (event.data.type === "alpenglow:editor-saved") applyEditorContent(event.data.content);
+  });
+
   /* ---------------------------------------------------------------- helpers */
 
   function updateScrollLock() {
     const locked =
       document.body.classList.contains("menu-open") ||
       drawer.classList.contains("open") ||
-      modal.open;
+      modal.open ||
+      Boolean(editOverlay && !editOverlay.hidden);
     document.body.style.overflow = locked ? "hidden" : "";
   }
 
@@ -564,6 +635,12 @@
   /* ---------------------------------------------------------------- events */
 
   document.addEventListener("click", (event) => {
+    const editTrigger = event.target.closest("[data-open-editor]");
+    if (editTrigger) {
+      event.preventDefault();
+      openEditor(editTrigger);
+      return;
+    }
     const filterButton = event.target.closest("[data-filter]");
     if (filterButton) {
       setFilter(filterButton.dataset.filter);
@@ -780,6 +857,10 @@
 
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
+    if (editOverlay && !editOverlay.hidden) {
+      closeEditor();
+      return;
+    }
     if (menu.classList.contains("open")) {
       closeMenu();
       return;

@@ -1586,6 +1586,7 @@
         body: {}
       });
       E.applyContent(result.content);
+      if (E.notifyEmbedded) E.notifyEmbedded(result.content);
       A.toast("Version restored and saved as v" + result.content.version + ".");
       E.rerender(false);
     } catch (error) {

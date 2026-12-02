@@ -515,9 +515,16 @@
   }
   E.applyContent = applyContent;
 
+  function notifyEmbedded(content) {
+    if (window.parent === window) return;
+    window.parent.postMessage({ type: "alpenglow:editor-saved", content }, window.location.origin);
+  }
+  E.notifyEmbedded = notifyEmbedded;
+
   async function loadFromServer() {
     const data = await A.api("/api/content");
     applyContent(data.content);
+    notifyEmbedded(data.content);
     renderCurrentSection();
     return data.content;
   }
@@ -544,6 +551,7 @@
       state.saved = clone(result.content);
       state.version = Number(result.content.version) || state.version + 1;
       if (noteInput) noteInput.value = "";
+      notifyEmbedded(result.content);
       A.toast("Saved. The public guide is up to date.");
       schedulePreview();
       if (A.Views && A.Views.afterSave) A.Views.afterSave();

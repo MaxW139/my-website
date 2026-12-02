@@ -6,6 +6,14 @@
   const E = A.Editor;
   const { $, esc } = A;
 
+  const embedded = document.documentElement.classList.contains("is-embedded");
+
+  function closeEditorOverlay() {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: "alpenglow:close-editor" }, window.location.origin);
+    }
+  }
+
   let currentUser = null;
   let authStatus = {
     userCount: 0,
@@ -246,6 +254,23 @@
   }
 
   function bindChrome() {
+    if (embedded) {
+      const brandNote = $(".topbar__brand small");
+      if (brandNote) brandNote.textContent = "Editing the live guide";
+      document.addEventListener("click", (event) => {
+        if (event.target.closest("[data-close-editor]")) {
+          event.preventDefault();
+          closeEditorOverlay();
+          return;
+        }
+        const siteLink = event.target.closest('a[href="/"]');
+        if (siteLink) {
+          event.preventDefault();
+          closeEditorOverlay();
+        }
+      });
+    }
+
     const menuButton = $("#user-menu");
     const menu = $("#user-menu-panel");
     if (menuButton && menu) {

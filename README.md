@@ -35,6 +35,8 @@ PORT=8080 BIND=0.0.0.0 ruby server.rb
 
 ## Editing
 
+Click **Edit** in the site header (or **Edit this guide** in the mobile menu), or **Editor login** in the footer, to open the studio directly over the guide. The editor and the public site are the same Ruby app on the same address — there is no second website to publish. Save your changes, close the editor, and the guide behind it is already updated.
+
 Each section of the site has its own screen in the studio:
 
 - **Places** — every card in the place finder, including restaurants, views, transport, parks, museums and the other categories.
@@ -56,6 +58,8 @@ data/content.json  ──save──▶  assets/js/content.js
 `content.seed.json` is used only when `data/content.json` does not exist yet.
 
 ## Hosting
+
+Both the public guide and the editor are served by this one Ruby app. Publish the app once: `/` is the guide, and `/admin` — or the **Edit** button over the guide — is the editor. There is no separate editor site to deploy.
 
 Static hosting alone (GitHub Pages, a plain Vercel deployment, Netlify drop) can display the public site, but it cannot run `server.rb`. Login, saving, uploads and history all require the Ruby server **and persistent storage**. If a host offers only an ephemeral filesystem, content will disappear on the next deploy or restart.
 

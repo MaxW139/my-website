@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>Alpenglow Studio — Editor</title>
+  <script>
+    if (new URLSearchParams(location.search).get("embed") === "1" && window.parent !== window) {
+      document.documentElement.classList.add("is-embedded");
+    }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -27,6 +32,9 @@
     </div>
     <div class="auth__panel">
       <div class="auth__card" id="auth-card">
+        <button class="auth__close" type="button" data-close-editor aria-label="Close editor">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
         <a class="auth__brand" href="/">
           <span class="mark" aria-hidden="true"></span>
           <span><strong>Alpenglow</strong><small>A traveller’s guide to Switzerland</small></span>
@@ -97,7 +105,10 @@
         <span class="topbar__version" id="version-label">v1</span>
       </div>
       <div class="topbar__actions">
-        <a class="btn btn--ghost btn--small" href="/" target="_blank" rel="noopener">View site <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg></a>
+        <button class="btn btn--ghost btn--small embed-exit" id="embed-exit" type="button" data-close-editor>
+          Done editing <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+        <a class="btn btn--ghost btn--small topbar__view-site" href="/" target="_blank" rel="noopener">View site <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg></a>
         <button class="topbar__user" id="user-menu" type="button" aria-haspopup="true" aria-expanded="false">
           <span class="avatar" id="user-avatar">A</span>
           <span class="topbar__user-text"><strong id="topbar-user">Owner</strong><small id="topbar-role">Owner</small></span>

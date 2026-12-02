@@ -1,8 +1,8 @@
 /* Generated from data/content.json by Alpenglow Studio. */
 window.ALPENGLOW_CONTENT = {
-  "version": 9,
-  "updatedAt": "2026-12-01T09:12:34Z",
-  "updatedBy": "Studio",
+  "version": 10,
+  "updatedAt": "2026-12-02T13:42:42.501Z",
+  "updatedBy": "MaxW139",
   "site": {
     "title": "Alpenglow — A traveller’s guide to Switzerland",
     "description": "A traveller’s edit of Switzerland: restaurant tables with a view, castles and old towns, alpine lakes, scenic rail routes, parks and museums — plus the quiet corners most visitors miss.",
@@ -198,7 +198,7 @@ window.ALPENGLOW_CONTENT = {
     "places": [
       {
         "id": "oeschinensee",
-        "name": "Oeschinensee",
+        "name": "Basel",
         "category": "views",
         "location": "Kandersteg, Bernese Oberland",
         "rating": 4.9,
@@ -656,7 +656,7 @@ window.ALPENGLOW_CONTENT = {
     "titleHtml": "The best tables\u003cbr>come with \u003cem>a view.\u003c/em>",
     "lede": "We eat our way around the country so you don’t have to guess. Three places we’d book again tomorrow — plus the honest notes you won’t find on a menu.",
     "feature": {
-      "placeId": "eigernordwand",
+      "placeId": "oeschinensee",
       "score": "9.1",
       "tag": "Editor’s review",
       "titleHtml": "Bergrestaurant\u003cbr>Eigernordwand",

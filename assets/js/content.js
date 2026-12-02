@@ -1,14 +1,14 @@
 /* Generated from data/content.json by Alpenglow Studio. */
 window.ALPENGLOW_CONTENT = {
-  "version": 11,
-  "updatedAt": "2026-12-02T13:52:13.758Z",
+  "version": 12,
+  "updatedAt": "2026-12-02T13:53:27.418Z",
   "updatedBy": "MaxW139",
   "site": {
     "title": "Tourism Basel — A traveller’s guide to Basel",
     "description": "A traveller’s edit of Switzerland: restaurant tables with a view, castles and old towns, alpine lakes, scenic rail routes, parks and museums — plus the quiet corners most visitors miss.",
     "brand": {
-      "name": "Alpenglow",
-      "tagline": "A traveller’s guide to Switzerland"
+      "name": "Tourism Basel",
+      "tagline": "A traveller’s guide to Basel"
     },
     "nav": {
       "links": [

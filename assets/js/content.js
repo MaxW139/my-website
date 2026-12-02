@@ -1,10 +1,10 @@
 /* Generated from data/content.json by Alpenglow Studio. */
 window.ALPENGLOW_CONTENT = {
-  "version": 10,
-  "updatedAt": "2026-12-02T13:42:42.501Z",
+  "version": 11,
+  "updatedAt": "2026-12-02T13:52:13.758Z",
   "updatedBy": "MaxW139",
   "site": {
-    "title": "Alpenglow — A traveller’s guide to Switzerland",
+    "title": "Tourism Basel — A traveller’s guide to Basel",
     "description": "A traveller’s edit of Switzerland: restaurant tables with a view, castles and old towns, alpine lakes, scenic rail routes, parks and museums — plus the quiet corners most visitors miss.",
     "brand": {
       "name": "Alpenglow",

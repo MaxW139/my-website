@@ -1,7 +1,7 @@
 /* Generated from data/content.json by Alpenglow Studio. */
 window.ALPENGLOW_CONTENT = {
-  "version": 14,
-  "updatedAt": "2026-12-03T09:13:02.346Z",
+  "version": 15,
+  "updatedAt": "2026-12-03T09:13:21.319Z",
   "updatedBy": "MaxW139",
   "site": {
     "title": "Tourism Basel — A traveller’s guide to Baselstadt",
@@ -66,8 +66,8 @@ window.ALPENGLOW_CONTENT = {
       "season": "2026 / 27",
       "titleHtml": "Switzerland,\u003cbr>\u003cem>unhurried.\u003c/em>",
       "lede": "Peak-top lunches, lake steamers and the slowest, most beautiful trains in Europe. A traveller’s guide to the country that rewards looking up.",
-      "image": "assets/img/matterhorn.jpg",
-      "imageAlt": "The Matterhorn catching the last pink light of sunset above snow-covered ridges.",
+      "image": "assets/uploads/20261203-091136-5vhk-basel-sehenswuerdigkeiten.jpg",
+      "imageAlt": "A picture of the Münster Cathedral a few steps from the Rhine",
       "actions": [
         {
           "label": "Explore the guide",
@@ -94,7 +94,7 @@ window.ALPENGLOW_CONTENT = {
           "label": "seasons, all worth it"
         }
       ],
-      "coordsHtml": "46.0207° N · 7.7491° E\u003cbr>Zermatt, Valais"
+      "coordsHtml": ""
     },
     "marquee": [
       "Zermatt",

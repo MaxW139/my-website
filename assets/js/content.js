@@ -1,7 +1,7 @@
 /* Generated from data/content.json by Alpenglow Studio. */
 window.ALPENGLOW_CONTENT = {
-  "version": 15,
-  "updatedAt": "2026-12-03T09:13:21.319Z",
+  "version": 16,
+  "updatedAt": "2026-12-03T09:15:18.905Z",
   "updatedBy": "MaxW139",
   "site": {
     "title": "Tourism Basel — A traveller’s guide to Baselstadt",
@@ -64,7 +64,7 @@ window.ALPENGLOW_CONTENT = {
     "hero": {
       "eyebrow": "First Edition",
       "season": "2026 / 27",
-      "titleHtml": "Switzerland,\u003cbr>\u003cem>unhurried.\u003c/em>",
+      "titleHtml": "Basel\u003cbr>\u003cem>\u003c/em>",
       "lede": "Peak-top lunches, lake steamers and the slowest, most beautiful trains in Europe. A traveller’s guide to the country that rewards looking up.",
       "image": "assets/uploads/20261203-091136-5vhk-basel-sehenswuerdigkeiten.jpg",
       "imageAlt": "A picture of the Münster Cathedral a few steps from the Rhine",

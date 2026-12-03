@@ -1,7 +1,7 @@
 /* Generated from data/content.json by Alpenglow Studio. */
 window.ALPENGLOW_CONTENT = {
-  "version": 13,
-  "updatedAt": "2026-12-02T16:47:04.043Z",
+  "version": 14,
+  "updatedAt": "2026-12-03T09:13:02.346Z",
   "updatedBy": "MaxW139",
   "site": {
     "title": "Tourism Basel — A traveller’s guide to Baselstadt",
@@ -62,8 +62,8 @@ window.ALPENGLOW_CONTENT = {
       }
     },
     "hero": {
-      "eyebrow": "Edition Nº 04",
-      "season": "Winter 2026 / 27",
+      "eyebrow": "First Edition",
+      "season": "2026 / 27",
       "titleHtml": "Switzerland,\u003cbr>\u003cem>unhurried.\u003c/em>",
       "lede": "Peak-top lunches, lake steamers and the slowest, most beautiful trains in Europe. A traveller’s guide to the country that rewards looking up.",
       "image": "assets/img/matterhorn.jpg",
